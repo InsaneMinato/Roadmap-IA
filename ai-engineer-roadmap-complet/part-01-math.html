@@ -1,0 +1,854 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>01 — Mathematics Foundations | Ingénierie IA</title><style>
+  :root {
+    --bg: #0b0d14;
+    --side: #07080d;
+    --card: #11141c;
+    --raised: #1a1e28;
+    --hover: #12151d;
+    --line: rgba(238, 240, 245, .08);
+    --line-strong: rgba(238, 240, 245, .14);
+    --text: #eef0f5;
+    --text-2: #a3a9b8;
+    --muted: #7a8296;
+    --accent: #e8a33d;
+    --accent-ink: #f2c078;
+    --tick-off: #232732;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  body.light {
+    --bg: #f5f7fa;
+    --side: #eef1f6;
+    --card: #ffffff;
+    --raised: #eceff4;
+    --hover: #e9edf3;
+    --line: rgba(17, 24, 39, .08);
+    --line-strong: rgba(17, 24, 39, .14);
+    --text: #111827;
+    --text-2: #4b5565;
+    --muted: #6b7487;
+    --accent: #c47a12;
+    --accent-ink: #8a5200;
+    --tick-off: #dde2ea;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; }
+  svg { display: block; flex: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 16px 16px;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    min-height: 32px;
+  }
+  .brand .mark { color: var(--text-2); }
+  .wordmark {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search svg {
+    position: absolute;
+    left: 10px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    transition: border-color .16s var(--ease), background-color .16s var(--ease);
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:hover { border-color: var(--line-strong); }
+  .search input:focus { outline: none; border-color: var(--line-strong); background: var(--raised); }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .nav-block {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .nav-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    text-align: left;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .nav-num {
+    width: 18px;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-name {
+    flex: 1;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-count {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-item.active .nav-num,
+  .nav-item.active .nav-count { color: var(--text-2); }
+
+  .side-foot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); color: var(--text-2); border-color: var(--line-strong); }
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .text-btn:hover { background: var(--hover); color: var(--text); }
+
+  /* ---------- Main ---------- */
+  .main {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 40px 72px;
+  }
+
+  .overview {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .overview-copy { max-width: 560px; }
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.015em;
+    margin-bottom: 12px;
+  }
+  .lede {
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+
+  .overview-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    padding-top: 2px;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-figure {
+    color: var(--accent-ink);
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+  .count-total {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .count-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .ticks {
+    display: flex;
+    gap: 14px;
+    margin-top: 16px;
+    max-width: 100%;
+  }
+  .tick-group {
+    display: flex;
+    gap: 2px;
+  }
+  .tick {
+    width: 4px;
+    height: 28px;
+    border-radius: 1px;
+    background: var(--tick-off);
+    transition: background-color .16s var(--ease);
+  }
+  .tick.on { background: var(--accent); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .seg {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .seg:hover { color: var(--text); }
+  .seg.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity .16s var(--ease);
+  }
+  .primary-btn:hover { opacity: .88; }
+  .primary-btn:active { opacity: .82; }
+
+  /* ---------- Sections ---------- */
+  .section + .section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-head h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .section-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .section.complete .section-meta { color: var(--accent-ink); }
+  .section-desc {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+    margin: 6px 0 16px;
+    max-width: 72ch;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---------- Concept rows ---------- */
+  .concept {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    overflow: hidden;
+    transition: border-color .16s var(--ease);
+  }
+  .concept:hover { border-color: var(--line-strong); }
+  .concept-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .check-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity .16s var(--ease);
+  }
+  .concept.done .check-slot { opacity: 1; }
+  .concept-title {
+    flex: 1;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color .16s var(--ease);
+  }
+  .concept.done .concept-title { color: var(--text-2); }
+  .concept-level {
+    flex: none;
+    width: 84px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chev {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--muted);
+    transition: transform .18s var(--ease), color .16s var(--ease);
+  }
+  .concept-head:hover .chev { color: var(--text-2); }
+  .concept-head:focus-visible { outline-offset: -2px; border-radius: 8px; }
+  .concept.open .chev { transform: rotate(180deg); }
+
+  .concept-body {
+    display: none;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .concept.open .concept-body {
+    display: block;
+    animation: rise .2s var(--ease);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .concept-desc {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+    max-width: 76ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--raised);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--text-2);
+  }
+  .practice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+  .practice-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .practice p {
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+  .learn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .learn input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .learn input:hover { border-color: var(--text-2); }
+  .learn input::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-left: 1.5px solid var(--bg);
+    border-bottom: 1.5px solid var(--bg);
+    transform: rotate(-45deg) translate(0, -1px);
+    opacity: 0;
+  }
+  .learn input:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .learn input:checked::after { opacity: 1; }
+
+  .empty {
+    padding: 64px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 5, 10, .68);
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    animation: rise .22s var(--ease);
+  }
+  .modal:focus,
+  .modal:focus-visible { outline: none; }
+  .modal-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .modal h3 {
+    margin: 8px 0 12px;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+  .modal-prompt {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .modal .answer { display: none; margin-top: 16px; }
+  .modal .answer.show { display: block; animation: rise .2s var(--ease); }
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .ghost-btn:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+  .modal-actions .spacer { flex: 1; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1360px) {
+    .overview { flex-direction: column; align-items: stretch; gap: 24px; }
+    .overview-progress { align-items: flex-start; }
+  }
+  @media (max-width: 960px) {
+    .shell { display: block; }
+    .sidebar {
+      position: static;
+      height: auto;
+      gap: 14px;
+      padding: 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-block { flex: none; }
+    .nav-label { display: none; }
+    .nav {
+      flex-direction: row;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px 2px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-item {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .nav-num, .nav-count { display: none; }
+    .nav-name { font-size: 12.5px; }
+    .side-foot { padding-top: 10px; }
+    .main { padding: 24px 16px 56px; }
+    h1 { font-size: 26px; }
+    .lede { font-size: 14px; line-height: 22px; }
+    .count-figure { font-size: 34px; }
+    .toolbar { margin-bottom: 24px; }
+    .segmented { max-width: 100%; overflow-x: auto; }
+    .concept-level { display: none; }
+  }
+  @media (max-width: 540px) {
+    .ticks { gap: 4px; }
+    .tick-group { gap: 1px; }
+    .tick { width: 3px; height: 18px; }
+    .concept-head { padding: 12px; gap: 8px; }
+    .concept-body { padding: 14px 12px; }
+    .toolbar-actions { width: 100%; justify-content: flex-end; }
+    .modal { padding: 20px; }
+    .modal-actions .spacer { display: none; }
+    #fcNext { margin-left: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+/* Pages pédagogiques: même palette et typographie, lecture longue optimisée */
+.lesson-shell{max-width:1040px;margin:0 auto;padding:28px 34px 70px}.lesson-top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.lesson-top a,.guide-link{color:var(--accent-ink);text-decoration:none}.lesson-top a:hover,.guide-link:hover{text-decoration:underline}.lesson-nav{display:flex;gap:10px;flex-wrap:wrap}.lesson-nav a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text-2);text-decoration:none}.lesson-nav a:hover{border-color:var(--accent);color:var(--text)}
+.lesson-hero{padding:44px 0 28px;border-bottom:1px solid var(--line)}.lesson-kicker{font:12px var(--mono);letter-spacing:.12em;color:var(--accent-ink);text-transform:uppercase}.lesson-hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.035em;margin:12px 0}.lesson-hero p{max-width:70ch;color:var(--text-2);font-size:17px}.lesson-hero .count{margin-top:18px;font:12px var(--mono);color:var(--muted)}
+.lesson-index{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.lesson-index h2{font-size:15px;margin-bottom:12px}.lesson-index ol{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding-left:22px}.lesson-index a{color:var(--text-2);text-decoration:none}.lesson-index a:hover{color:var(--accent-ink)}
+.lesson-concept{padding:28px 0 32px;border-bottom:1px solid var(--line);scroll-margin-top:20px}.lesson-concept h2{font-size:25px;line-height:1.2;margin:0 0 14px}.lesson-concept h3{font-size:14px;color:var(--accent-ink);font-weight:500;margin:22px 0 7px}.lesson-concept p,.lesson-concept li{font-size:15px;line-height:1.75;color:var(--text-2);max-width:82ch}.lesson-concept strong{color:var(--text)}.lesson-concept ol,.lesson-concept ul{padding-left:24px}.lesson-concept li{padding:2px 0}.worked{background:var(--card);border-left:3px solid var(--accent);padding:15px 18px;margin:12px 0;border-radius:0 9px 9px 0}.worked p{margin:0}.lesson-concept pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07080d;color:#e6e8ed;border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.7 var(--mono);max-width:100%;overflow-x:auto}.lesson-concept code{font-family:var(--mono);color:var(--accent-ink)}.keyword-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.keyword-list span{font:11px var(--mono);padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:var(--raised);color:var(--muted)}.recap{padding:13px 16px;background:var(--raised);border-radius:9px;color:var(--text)!important}.lesson-bottom{padding:30px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.lesson-bottom a{color:var(--accent-ink)}
+@media(max-width:650px){.lesson-shell{padding:18px 18px 48px}.lesson-top{align-items:flex-start;flex-direction:column}.lesson-hero{padding-top:30px}.lesson-concept h2{font-size:22px}}
+.prereq{border-left-color:#70b8a3;background:var(--card);padding:15px 18px;margin:14px 0}.prereq ul{padding-left:22px;margin:8px 0}.prereq li{margin:6px 0;line-height:1.65}.explain{background:var(--raised);border-left:3px solid var(--accent);padding:14px 18px;margin:12px 0 20px;border-radius:0 9px 9px 0}.explain p{margin:0 0 8px}.explain ol{padding-left:24px;margin:8px 0}.explain li{margin:6px 0;line-height:1.65}.explain strong{color:var(--text)}.token-detail{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}.token-detail ol{padding-left:23px}.token-detail li{margin:5px 0;line-height:1.6}.token-detail code{color:var(--accent-ink);font-family:var(--mono)}
+
+
+/* Sommaire interactif — mise en page éditoriale cohérente avec le guide */
+html { scroll-behavior: smooth; }
+.lesson-layout{width:min(100% - 32px, 1420px);margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:32px}
+.lesson-shell{width:100%;max-width:none;min-width:0;margin:0;padding:28px 34px 70px}
+.lesson-index{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;margin:28px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--side);box-shadow:0 14px 38px rgba(0,0,0,.16);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.lesson-index summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;color:var(--text);font-size:14px;font-weight:600;padding:1px 1px 13px}
+.lesson-index summary::-webkit-details-marker{display:none}.lesson-index summary::after{content:'⌄';font-size:16px;color:var(--muted);transition:transform .18s ease}.lesson-index[open] summary::after{transform:rotate(180deg)}
+.toc-count{font:11px var(--mono);font-weight:400;color:var(--muted);margin-left:auto;padding-right:4px}
+.toc-search{margin:0 0 12px}.toc-search label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.toc-search input{width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font-size:12px}.toc-search input::placeholder{color:var(--muted)}
+.lesson-index ol{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}.lesson-index li{margin:0;padding:0}.lesson-index li[hidden]{display:none}
+.lesson-index ol a{display:block;border-radius:7px;padding:8px 9px;color:var(--text-2);font-size:12px;line-height:1.4;text-decoration:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease;border-left:2px solid transparent}
+.lesson-index ol a:hover{background:var(--raised);color:var(--text)}.lesson-index ol a[aria-current="location"]{color:var(--accent-ink);background:var(--raised);border-left-color:var(--accent);font-weight:600}
+.toc-empty{display:none;margin:12px 4px;color:var(--muted);font-size:12px}.toc-empty.is-visible{display:block}
+.toc-backtop{display:inline-flex;margin-top:13px;padding:8px 2px 1px;color:var(--accent-ink);font-size:12px;text-decoration:none}.toc-backtop:hover{text-decoration:underline}
+.lesson-concept{scroll-margin-top:28px}
+.reading-progress{position:fixed;z-index:1000;inset:0 0 auto;height:3px;background:transparent;pointer-events:none}.reading-progress span{display:block;width:0;height:100%;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);transform-origin:left}
+@media(max-width:900px){.lesson-layout{width:min(100% - 24px,760px);display:block}.lesson-shell{padding:14px 10px 52px}.lesson-index{position:relative;top:auto;max-height:none;overflow:visible;margin:12px 10px 0;padding:12px 14px;background:var(--card);z-index:5}.lesson-index:not([open]){padding-bottom:12px}.lesson-index[open] ol{max-height:38vh;overflow:auto}.lesson-index summary{padding-bottom:0}.lesson-index[open] summary{padding-bottom:12px}.lesson-index .toc-search{margin-bottom:9px}.lesson-index ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.lesson-index ol a{padding:7px 9px}.lesson-concept{scroll-margin-top:18px}}
+@media(max-width:540px){.lesson-layout{width:100%}.lesson-index{margin:10px 18px 0}.lesson-shell{padding:10px 18px 48px}.lesson-index[open] ol{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lesson-index summary::after,.lesson-index ol a{transition:none}}
+
+
+/* PWA / iOS safe-area compatibility */
+html { min-height: 100%; min-height: 100dvh; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: rgba(232,163,61,.18); }
+.modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+.lesson-index { max-height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); scroll-padding-bottom: env(safe-area-inset-bottom); }
+.toc-backtop { padding-bottom: max(1px, env(safe-area-inset-bottom)); }
+.reading-progress { top: env(safe-area-inset-top); z-index: 900; }
+.pwa-install-hint { position:fixed; z-index:1100; left:max(14px,env(safe-area-inset-left)); right:max(14px,env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; max-width:520px; margin-inline:auto; padding:13px 14px; color:#eef0f5; background:#11141c; border:1px solid rgba(232,163,61,.45); border-radius:12px; box-shadow:0 12px 36px rgba(0,0,0,.38); font:13px/1.45 system-ui,-apple-system,sans-serif; }
+.pwa-install-hint[hidden] { display:none; }
+.pwa-install-hint button { flex:none; padding:7px 10px; border:1px solid rgba(232,163,61,.5); border-radius:7px; color:#f2c078; background:#1a1e28; font:inherit; cursor:pointer; }
+.pwa-install-hint .pwa-dismiss { padding:4px 7px; border:0; color:#a3a9b8; background:transparent; font-size:20px; }
+
+.lesson-shell { padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(52px, env(safe-area-inset-bottom)); }
+/* Keep content and controls inside iOS safe areas when viewport-fit=cover is active. */
+
+.modal-bg { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.lesson-top { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b0d14">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Engineer Roadmap">
+</head><body id="top">
+<aside class="pwa-install-hint" id="pwa-install-hint" hidden role="region" aria-label="Installation de l’application"><span class="pwa-hint-text"></span><button class="pwa-install-button" type="button" hidden>Installer</button><button class="pwa-dismiss" type="button" aria-label="Fermer" title="Fermer">×</button></aside>
+
+<div class="reading-progress" role="progressbar" aria-label="Progression de lecture" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+  <div class="lesson-layout"><aside class="lesson-index" aria-label="Sommaire des concepts"><details open><summary>Sommaire <span class="toc-count">05 concepts</span></summary><div class="toc-search"><label for="toc-filter">Filtrer les concepts…</label><input id="toc-filter" type="search" placeholder="Filtrer les concepts…" autocomplete="off"></div><nav aria-label="Sommaire"><ol><li><a href="#concept-1" aria-label="Concept 01 : Linear Algebra"><span class="toc-number">01</span> · Linear Algebra</a></li><li><a href="#concept-2" aria-label="Concept 02 : Calculus &amp; Gradients"><span class="toc-number">02</span> · Calculus &amp; Gradients</a></li><li><a href="#concept-3" aria-label="Concept 03 : Probability"><span class="toc-number">03</span> · Probability</a></li><li><a href="#concept-4" aria-label="Concept 04 : Statistics"><span class="toc-number">04</span> · Statistics</a></li><li><a href="#concept-5" aria-label="Concept 05 : Optimization"><span class="toc-number">05</span> · Optimization</a></li></ol><p class="toc-empty" aria-live="polite">Aucun concept trouvé.</p><a class="toc-backtop" href="#top">↑ Haut de page</a></nav></details></aside><main class="lesson-shell"><nav class="lesson-top" aria-label="Navigation"><a href="ai-engineer-roadmap.html">← Retour à la feuille de route</a><div class="lesson-nav"><span></span><a href="part-02-prog.html">Partie suivante →</a></div></nav>
+  <header class="lesson-hero"><div class="lesson-kicker">Guide de formation · Partie 01 / 10</div><h1>Mathematics Foundations</h1><p>The language in which machine learning is written Ce guide développe chacun des 5 concepts avec intuition, définition, démarche, exemple numérique, code et pièges.</p><div class="count">5 concepts · progression pédagogique du socle vers l’application</div></header>
+  
+  <article class="lesson-concept" id="concept-1">
+      <div class="lesson-kicker">Concept 01 / 05 · niveau débutant</div>
+      <h2>Linear Algebra</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Un vecteur est une liste ordonnée (2,1); une matrice est un tableau de lignes et colonnes. Pour [[1,2],[3,4]] fois (2,1), chaque ligne donne 1×2+2×1=4 puis 3×2+4×1=10. × signifie multiplier; les parenthèses regroupent; la dimension est le nombre de valeurs.</li><li><strong>vectors</strong> : listes ordonnées de nombres.</li><li><strong>matrices</strong> : tableaux de nombres en lignes/colonnes.</li><li><strong>dot product</strong> : multiplication terme à terme puis addition.</li><li><strong>eigenvalues</strong> : terme technique : eigenvalues; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>tensors</strong> : terme technique : tensors; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un tableau de pixels est comme une grille de nombres; un vecteur est une liste ordonnée et une matrice une table qui transforme une liste en une autre.</p>
+      <h3>2. Définition précise</h3><p>The study of vectors, matrices and the operations on them. In AI, all data (images, text, audio) is represented as vectors and matrices (tensors), and a neural network is essentially a chain of matrix multiplications.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>vectors</span><span>matrices</span><span>dot product</span><span>eigenvalues</span><span>tensors</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : linear algebra doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « vectors » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>x=(2,1), w=(3,4): le produit scalaire vaut 2×3+1×4=10. Une matrice [[1,2],[3,4]] appliquée à x=(2,1) donne (4,10).</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Un vecteur est une liste ordonnée (2,1); une matrice est un tableau de lignes et colonnes. Pour [[1,2],[3,4]] fois (2,1), chaque ligne donne 1×2+2×1=4 puis 3×2+4×1=10. × signifie multiplier; les parenthèses regroupent; la dimension est le nombre de valeurs.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>import numpy as np
+A = np.array([[1, 2], [3, 4]])
+x = np.array([2, 1])
+print(A @ x)  # [4 10]</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : import charge une bibliothèque, numpy as np en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 2 : calculer la partie droite « np.array([[1, 2], [3, 4]]) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « A ». </li><li>Ligne 3 : calculer la partie droite « np.array([2, 1]) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>numpy</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>as</code> : mot-clé de contrôle/syntaxe Python; <code>np</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>A</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>np.array</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>[</code> : ouvre liste/sélection; <code>[</code> : ouvre liste/sélection; <code>1</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>2</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>,</code> : sépare arguments/éléments; <code>[</code> : ouvre liste/sélection; <code>3</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>4</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>np.array</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>[</code> : ouvre liste/sélection; <code>2</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>1</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>A</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>@</code> : produit matriciel NumPy; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># [4 10]</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Confondre dimensions et orientation (ligne/colonne), ou croire que le produit matriciel est commutatif: en général AB ≠ BA.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Linear Algebra : The study of vectors, matrices and the operations on them. In AI, all data (images, text, audio) is represented as vectors and matrices (tensors), and a neural network is essentially a chain of matrix multiplications. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Implement matrix multiplication by hand in Python, then compare with NumPy.</p>
+    </article><article class="lesson-concept" id="concept-2">
+      <div class="lesson-kicker">Concept 02 / 05 · niveau débutant</div>
+      <h2>Calculus &amp; Gradients</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Une fonction est une règle : f(x)=x² signifie x×x; f(3)=9. L’exposant ² veut dire multiplier par soi-même. La dérivée f’(x) est la pente locale; f’(x)=2x donc à 3 elle vaut 6. Une petite hausse 0,01 fait varier la sortie d’environ 6×0,01=0,06.</li><li><strong>derivative</strong> : mesure de la pente/variation locale.</li><li><strong>partial derivative</strong> : terme technique : partial derivative; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>chain rule</strong> : terme technique : chain rule; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>gradient</strong> : liste des pentes des entrées.</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Imaginez une route: la dérivée est la pente locale; le gradient donne la pente dans chaque direction d’un terrain à plusieurs dimensions.</p>
+      <h3>2. Définition précise</h3><p>Derivatives measure how a function changes when its inputs change. Training a model means computing the gradient of the error with respect to each parameter, then nudging the parameters to reduce the error.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>derivative</span><span>partial derivative</span><span>chain rule</span><span>gradient</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : calculus &amp; gradients doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « derivative » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Pour f(x)=x², f’(3)=6: déplacer x de 0,01 augmente f d’environ 0,06. Pour minimiser, on va à contre-pente.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Une fonction est une règle : f(x)=x² signifie x×x; f(3)=9. L’exposant ² veut dire multiplier par soi-même. La dérivée f’(x) est la pente locale; f’(x)=2x donc à 3 elle vaut 6. Une petite hausse 0,01 fait varier la sortie d’environ 6×0,01=0,06.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>def f(x): return x*x
+x = 3.0; eps = 1e-5
+print((f(x+eps)-f(x-eps))/(2*eps))  # ≈ 6</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : def crée une fonction; son nom et ses paramètres entre parenthèses indiquent comment l’appeler; : commence son corps indenté.</li><li>Ligne 2 : calculer la partie droite « 3.0; eps = 1e-5 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x ». </li><li>Ligne 3 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>def</code> : mot-clé de contrôle/syntaxe Python; <code>f</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>:</code> : introduit bloc ou paire clé-valeur; <code>return</code> : mot-clé de contrôle/syntaxe Python; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>*</code> : multiplie; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>3.0</code> : nombre littéral, valeur fournie; <code>;</code> : sépare instructions; <code>eps</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>1</code> : nombre littéral, valeur fournie; <code>e</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>5</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 3 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>(</code> : ouvre appel/groupe; <code>f</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>eps</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>-</code> : soustrait ou signe négatif; <code>f</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>eps</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code>/</code> : divise; <code>(</code> : ouvre appel/groupe; <code>2</code> : nombre littéral, valeur fournie; <code>*</code> : multiplie; <code>eps</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># ≈ 6</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Une dérivée locale ne garantit pas le meilleur optimum global; un pas trop grand peut dépasser le minimum, un pas trop petit ralentit.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Calculus &amp; Gradients : Derivatives measure how a function changes when its inputs change. Training a model means computing the gradient of the error with respect to each parameter, then nudging the parameters to reduce the error. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Compute the derivative of f(x) = x² by hand and verify it numerically.</p>
+    </article><article class="lesson-concept" id="concept-3">
+      <div class="lesson-kicker">Concept 03 / 05 · niveau débutant</div>
+      <h2>Probability</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Une probabilité va de 0 (impossible) à 1 (certain). Deux dés ont 6×6=36 couples possibles; six donnent 7, donc 6/36=1/6≈0,167=16,7 %. P(A) signifie « probabilité de A ». P(A|B) signifie « probabilité de A sachant B »; | se lit « sachant ».</li><li><strong>random variable</strong> : terme technique : random variable; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>distribution</strong> : terme technique : distribution; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>Bayes&#x27; theorem</strong> : terme technique : Bayes&#x27; theorem; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>expectation</strong> : terme technique : expectation; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>La probabilité est une façon cohérente de chiffrer l’incertitude, comme les chances annoncées avant un tirage.</p>
+      <h3>2. Définition précise</h3><p>The mathematics of uncertainty. Models output probabilities (e.g. &#x27;92% cat&#x27;), and concepts like conditional probability and Bayes&#x27; theorem underpin how models reason about data.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>random variable</span><span>distribution</span><span>Bayes&#x27; theorem</span><span>expectation</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : probability doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « random variable » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Deux dés: P(somme=7)=6/36=1/6, car six couples sur 36 conviennent. Si A=«somme 7», P(A)=1/6; P(A|résultat du premier dé) dépend du résultat connu.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Une probabilité va de 0 (impossible) à 1 (certain). Deux dés ont 6×6=36 couples possibles; six donnent 7, donc 6/36=1/6≈0,167=16,7 %. P(A) signifie « probabilité de A ». P(A|B) signifie « probabilité de A sachant B »; | se lit « sachant ».</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from collections import Counter
+import random
+rolls = [random.randint(1,6)+random.randint(1,6) for _ in range(10000)]
+print(Counter(rolls)[7] / len(rolls))  # ≈ 1/6</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : import charge une bibliothèque, random en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 3 : calculer la partie droite « [random.randint(1,6)+random.randint(1,6) for _ in range(10000)] » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « rolls ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>collections</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>Counter</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>random</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 3 — jetons :</strong> <code>rolls</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>[</code> : ouvre liste/sélection; <code>random.randint</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>1</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>6</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>+</code> : additionne; <code>random.randint</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>1</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>6</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>for</code> : mot-clé de contrôle/syntaxe Python; <code>_</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>in</code> : mot-clé de contrôle/syntaxe Python; <code>range</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>10000</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>]</code> : ferme liste/sélection.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>Counter</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>rolls</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>[</code> : ouvre liste/sélection; <code>7</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>/</code> : divise; <code>len</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>rolls</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># ≈ 1/6</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Ne pas confondre P(A|B) et P(B|A); ne pas additionner des événements qui se chevauchent sans retirer leur intersection.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Probability : The mathematics of uncertainty. Models output probabilities (e.g. &#x27;92% cat&#x27;), and concepts like conditional probability and Bayes&#x27; theorem underpin how models reason about data. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Simulate 10,000 dice rolls and plot the distribution of sums of two dice.</p>
+    </article><article class="lesson-concept" id="concept-4">
+      <div class="lesson-kicker">Concept 04 / 05 · niveau débutant</div>
+      <h2>Statistics</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Moyenne = somme divisée par nombre : (2+4+6)÷3=4. Les écarts à 4 sont −2,0,2; leurs carrés 4,0,4; variance population=(4+0+4)÷3=8/3≈2,67. ÷ signifie diviser, ≈ signifie environ.</li><li><strong>mean</strong> : somme divisée par nombre de valeurs.</li><li><strong>variance</strong> : mesure moyenne des écarts au carré.</li><li><strong>correlation</strong> : terme technique : correlation; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>p-value</strong> : terme technique : p-value; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>confidence interval</strong> : terme technique : confidence interval; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>La statistique résume un groupe pour aider à raisonner sur une population plus large: c’est le résumé d’un sondage, pas la population entière.</p>
+      <h3>2. Définition précise</h3><p>Tools to summarize data and draw conclusions from it: mean, variance, correlation, hypothesis testing. Essential for understanding datasets and knowing if a model&#x27;s improvement is real or just noise.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>mean</span><span>variance</span><span>correlation</span><span>p-value</span><span>confidence interval</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : statistics doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « mean » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Données 2, 4, 6: moyenne=4; écarts -2,0,2, variance population=(4+0+4)/3=2,67. Une différence observée peut être du bruit d’échantillonnage.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Moyenne = somme divisée par nombre : (2+4+6)÷3=4. Les écarts à 4 sont −2,0,2; leurs carrés 4,0,4; variance population=(4+0+4)÷3=8/3≈2,67. ÷ signifie diviser, ≈ signifie environ.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>import numpy as np
+x = np.array([2,4,6])
+print(x.mean(), x.var())  # 4.0, 2.666… (variance population)</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : import charge une bibliothèque, numpy as np en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 2 : calculer la partie droite « np.array([2,4,6]) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x ». </li><li>Ligne 3 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>numpy</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>as</code> : mot-clé de contrôle/syntaxe Python; <code>np</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>np.array</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>[</code> : ouvre liste/sélection; <code>2</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>4</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>6</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>x.mean</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>,</code> : sépare arguments/éléments; <code>x.var</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># 4.0, 2.666… (variance population)</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Corrélation n’implique pas causalité. Un p-value n’est pas la probabilité que l’hypothèse soit vraie; vérifier taille d’échantillon et incertitude.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Statistics : Tools to summarize data and draw conclusions from it: mean, variance, correlation, hypothesis testing. Essential for understanding datasets and knowing if a model&#x27;s improvement is real or just noise. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Take a public dataset and compute summary statistics for each column.</p>
+    </article><article class="lesson-concept" id="concept-5">
+      <div class="lesson-kicker">Concept 05 / 05 · niveau intermédiaire</div>
+      <h2>Optimization</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Minimiser = trouver la plus petite valeur. Pour f(x)=(x−3)², x=3 donne 0. η (êta) est la taille du pas. Mise à jour : x nouveau=x ancien−η×gradient. Un gradient négatif soustrait devient une addition.</li><li><strong>gradient descent</strong> : mises à jour opposées à la pente pour réduire l’erreur.</li><li><strong>learning rate</strong> : taille de chaque mise à jour.</li><li><strong>convex</strong> : terme technique : convex; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>local minimum</strong> : terme technique : local minimum; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>Adam</strong> : terme technique : Adam; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Comme régler la molette d’un four pour obtenir la température voulue, on ajuste les paramètres pour réduire une mesure d’erreur.</p>
+      <h3>2. Définition précise</h3><p>Finding the parameters that minimize a function (the loss). Gradient descent and its variants (SGD, Adam) are the engines that make learning possible.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>gradient descent</span><span>learning rate</span><span>convex</span><span>local minimum</span><span>Adam</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : optimization doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « gradient descent » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Pour f(x)=(x−3)², gradient 2(x−3). Depuis x=0 avec η=0,1: x₁=0−0,1×(−6)=0,6; les mises à jour approchent 3.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Minimiser = trouver la plus petite valeur. Pour f(x)=(x−3)², x=3 donne 0. η (êta) est la taille du pas. Mise à jour : x nouveau=x ancien−η×gradient. Un gradient négatif soustrait devient une addition.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>x, eta = 0.0, 0.1
+for _ in range(30):
+    grad = 2*(x-3)
+    x -= eta*grad
+print(round(x, 3))  # proche de 3</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : calculer la partie droite « 0.0, 0.1 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x, eta ». </li><li>Ligne 2 : for répète le bloc indenté pour chaque élément indiqué après in.</li><li>Ligne 3 : calculer la partie droite « 2*(x-3) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « grad ». </li><li>Ligne 4 : calculer la partie droite « eta*grad » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x - ». </li><li>Ligne 5 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>eta</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>0.0</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>0.1</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 2 — jetons :</strong> <code>for</code> : mot-clé de contrôle/syntaxe Python; <code>_</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>in</code> : mot-clé de contrôle/syntaxe Python; <code>range</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>30</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>:</code> : introduit bloc ou paire clé-valeur.</li><li><strong>Ligne 3 — jetons :</strong> <code>grad</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>2</code> : nombre littéral, valeur fournie; <code>*</code> : multiplie; <code>(</code> : ouvre appel/groupe; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>3</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-=</code> : symbole de syntaxe; <code>eta</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>*</code> : multiplie; <code>grad</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 5 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>round</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>3</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># proche de 3</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Taux d’apprentissage trop haut: oscillations/divergence; trop bas: progrès lent. Vérifier aussi l’échelle des variables et la valeur de la perte.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Optimization : Finding the parameters that minimize a function (the loss). Gradient descent and its variants (SGD, Adam) are the engines that make learning possible. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Code gradient descent from scratch to find the minimum of f(x) = (x-3)².</p>
+    </article>
+  <nav class="lesson-bottom" aria-label="Navigation entre parties"><a href="ai-engineer-roadmap.html">↩ Toutes les parties</a><span></span><a href="part-02-prog.html">Partie suivante →</a></nav></main></div>
+<script>
+(()=>{
+ const panel=document.querySelector('.lesson-index'), list=panel?.querySelector('ol'), links=[...document.querySelectorAll('.lesson-index ol a')];
+ const concepts=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+ const filter=panel?.querySelector('input[type="search"]'), empty=panel?.querySelector('.toc-empty'), progress=document.querySelector('.reading-progress span');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function activate(id){links.forEach(a=>{const on=a.hash==='#'+id;if(on){a.setAttribute('aria-current','location');a.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced.matches?'auto':'smooth'})}else a.removeAttribute('aria-current')})}
+ links.forEach(a=>a.addEventListener('click',()=>{const id=decodeURIComponent(a.hash.slice(1));activate(id);if(innerWidth<900&&panel.open)panel.open=false}));
+ if(filter)filter.addEventListener('input',()=>{const q=filter.value.trim().toLocaleLowerCase('fr');let shown=0;for(const li of list.children){const match=li.textContent.toLocaleLowerCase('fr').includes(q);li.hidden=!match;if(match)shown++}empty?.classList.toggle('is-visible',shown===0)});
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);if(visible.length)activate(visible[0].target.id)},{rootMargin:'-12% 0px -72% 0px',threshold:0});concepts.forEach(c=>observer.observe(c))}
+ let ticking=false;function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;const pct=max>0?Math.min(100,scrollY/max*100):0;progress.style.width=pct+'%';document.querySelector('.reading-progress').setAttribute('aria-valuenow',Math.round(pct));ticking=false}addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(updateProgress);ticking=true}},{passive:true});addEventListener('resize',updateProgress);updateProgress();
+ if(location.hash&&concepts.some(c=>c.id===decodeURIComponent(location.hash.slice(1))))activate(decodeURIComponent(location.hash.slice(1)));
+})();
+</script>
+<script src="./pwa.js" defer></script>
+</body></html>

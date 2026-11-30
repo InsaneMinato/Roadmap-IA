@@ -1,0 +1,29 @@
+{
+  "name": "GPT-2 Academy — Créer un LLM de zéro",
+  "short_name": "GPT-2 Academy",
+  "description": "Parcours pédagogique hors ligne pour comprendre et construire GPT-2, des bases Python à l’entraînement et à l’inférence.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111916",
+  "theme_color": "#111916",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,908 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>05 — Deep Learning | Ingénierie IA</title><style>
+  :root {
+    --bg: #0b0d14;
+    --side: #07080d;
+    --card: #11141c;
+    --raised: #1a1e28;
+    --hover: #12151d;
+    --line: rgba(238, 240, 245, .08);
+    --line-strong: rgba(238, 240, 245, .14);
+    --text: #eef0f5;
+    --text-2: #a3a9b8;
+    --muted: #7a8296;
+    --accent: #e8a33d;
+    --accent-ink: #f2c078;
+    --tick-off: #232732;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  body.light {
+    --bg: #f5f7fa;
+    --side: #eef1f6;
+    --card: #ffffff;
+    --raised: #eceff4;
+    --hover: #e9edf3;
+    --line: rgba(17, 24, 39, .08);
+    --line-strong: rgba(17, 24, 39, .14);
+    --text: #111827;
+    --text-2: #4b5565;
+    --muted: #6b7487;
+    --accent: #c47a12;
+    --accent-ink: #8a5200;
+    --tick-off: #dde2ea;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; }
+  svg { display: block; flex: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 16px 16px;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    min-height: 32px;
+  }
+  .brand .mark { color: var(--text-2); }
+  .wordmark {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search svg {
+    position: absolute;
+    left: 10px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    transition: border-color .16s var(--ease), background-color .16s var(--ease);
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:hover { border-color: var(--line-strong); }
+  .search input:focus { outline: none; border-color: var(--line-strong); background: var(--raised); }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .nav-block {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .nav-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    text-align: left;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .nav-num {
+    width: 18px;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-name {
+    flex: 1;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-count {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-item.active .nav-num,
+  .nav-item.active .nav-count { color: var(--text-2); }
+
+  .side-foot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); color: var(--text-2); border-color: var(--line-strong); }
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .text-btn:hover { background: var(--hover); color: var(--text); }
+
+  /* ---------- Main ---------- */
+  .main {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 40px 72px;
+  }
+
+  .overview {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .overview-copy { max-width: 560px; }
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.015em;
+    margin-bottom: 12px;
+  }
+  .lede {
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+
+  .overview-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    padding-top: 2px;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-figure {
+    color: var(--accent-ink);
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+  .count-total {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .count-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .ticks {
+    display: flex;
+    gap: 14px;
+    margin-top: 16px;
+    max-width: 100%;
+  }
+  .tick-group {
+    display: flex;
+    gap: 2px;
+  }
+  .tick {
+    width: 4px;
+    height: 28px;
+    border-radius: 1px;
+    background: var(--tick-off);
+    transition: background-color .16s var(--ease);
+  }
+  .tick.on { background: var(--accent); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .seg {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .seg:hover { color: var(--text); }
+  .seg.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity .16s var(--ease);
+  }
+  .primary-btn:hover { opacity: .88; }
+  .primary-btn:active { opacity: .82; }
+
+  /* ---------- Sections ---------- */
+  .section + .section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-head h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .section-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .section.complete .section-meta { color: var(--accent-ink); }
+  .section-desc {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+    margin: 6px 0 16px;
+    max-width: 72ch;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---------- Concept rows ---------- */
+  .concept {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    overflow: hidden;
+    transition: border-color .16s var(--ease);
+  }
+  .concept:hover { border-color: var(--line-strong); }
+  .concept-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .check-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity .16s var(--ease);
+  }
+  .concept.done .check-slot { opacity: 1; }
+  .concept-title {
+    flex: 1;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color .16s var(--ease);
+  }
+  .concept.done .concept-title { color: var(--text-2); }
+  .concept-level {
+    flex: none;
+    width: 84px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chev {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--muted);
+    transition: transform .18s var(--ease), color .16s var(--ease);
+  }
+  .concept-head:hover .chev { color: var(--text-2); }
+  .concept-head:focus-visible { outline-offset: -2px; border-radius: 8px; }
+  .concept.open .chev { transform: rotate(180deg); }
+
+  .concept-body {
+    display: none;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .concept.open .concept-body {
+    display: block;
+    animation: rise .2s var(--ease);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .concept-desc {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+    max-width: 76ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--raised);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--text-2);
+  }
+  .practice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+  .practice-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .practice p {
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+  .learn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .learn input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .learn input:hover { border-color: var(--text-2); }
+  .learn input::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-left: 1.5px solid var(--bg);
+    border-bottom: 1.5px solid var(--bg);
+    transform: rotate(-45deg) translate(0, -1px);
+    opacity: 0;
+  }
+  .learn input:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .learn input:checked::after { opacity: 1; }
+
+  .empty {
+    padding: 64px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 5, 10, .68);
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    animation: rise .22s var(--ease);
+  }
+  .modal:focus,
+  .modal:focus-visible { outline: none; }
+  .modal-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .modal h3 {
+    margin: 8px 0 12px;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+  .modal-prompt {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .modal .answer { display: none; margin-top: 16px; }
+  .modal .answer.show { display: block; animation: rise .2s var(--ease); }
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .ghost-btn:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+  .modal-actions .spacer { flex: 1; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1360px) {
+    .overview { flex-direction: column; align-items: stretch; gap: 24px; }
+    .overview-progress { align-items: flex-start; }
+  }
+  @media (max-width: 960px) {
+    .shell { display: block; }
+    .sidebar {
+      position: static;
+      height: auto;
+      gap: 14px;
+      padding: 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-block { flex: none; }
+    .nav-label { display: none; }
+    .nav {
+      flex-direction: row;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px 2px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-item {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .nav-num, .nav-count { display: none; }
+    .nav-name { font-size: 12.5px; }
+    .side-foot { padding-top: 10px; }
+    .main { padding: 24px 16px 56px; }
+    h1 { font-size: 26px; }
+    .lede { font-size: 14px; line-height: 22px; }
+    .count-figure { font-size: 34px; }
+    .toolbar { margin-bottom: 24px; }
+    .segmented { max-width: 100%; overflow-x: auto; }
+    .concept-level { display: none; }
+  }
+  @media (max-width: 540px) {
+    .ticks { gap: 4px; }
+    .tick-group { gap: 1px; }
+    .tick { width: 3px; height: 18px; }
+    .concept-head { padding: 12px; gap: 8px; }
+    .concept-body { padding: 14px 12px; }
+    .toolbar-actions { width: 100%; justify-content: flex-end; }
+    .modal { padding: 20px; }
+    .modal-actions .spacer { display: none; }
+    #fcNext { margin-left: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+/* Pages pédagogiques: même palette et typographie, lecture longue optimisée */
+.lesson-shell{max-width:1040px;margin:0 auto;padding:28px 34px 70px}.lesson-top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.lesson-top a,.guide-link{color:var(--accent-ink);text-decoration:none}.lesson-top a:hover,.guide-link:hover{text-decoration:underline}.lesson-nav{display:flex;gap:10px;flex-wrap:wrap}.lesson-nav a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text-2);text-decoration:none}.lesson-nav a:hover{border-color:var(--accent);color:var(--text)}
+.lesson-hero{padding:44px 0 28px;border-bottom:1px solid var(--line)}.lesson-kicker{font:12px var(--mono);letter-spacing:.12em;color:var(--accent-ink);text-transform:uppercase}.lesson-hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.035em;margin:12px 0}.lesson-hero p{max-width:70ch;color:var(--text-2);font-size:17px}.lesson-hero .count{margin-top:18px;font:12px var(--mono);color:var(--muted)}
+.lesson-index{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.lesson-index h2{font-size:15px;margin-bottom:12px}.lesson-index ol{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding-left:22px}.lesson-index a{color:var(--text-2);text-decoration:none}.lesson-index a:hover{color:var(--accent-ink)}
+.lesson-concept{padding:28px 0 32px;border-bottom:1px solid var(--line);scroll-margin-top:20px}.lesson-concept h2{font-size:25px;line-height:1.2;margin:0 0 14px}.lesson-concept h3{font-size:14px;color:var(--accent-ink);font-weight:500;margin:22px 0 7px}.lesson-concept p,.lesson-concept li{font-size:15px;line-height:1.75;color:var(--text-2);max-width:82ch}.lesson-concept strong{color:var(--text)}.lesson-concept ol,.lesson-concept ul{padding-left:24px}.lesson-concept li{padding:2px 0}.worked{background:var(--card);border-left:3px solid var(--accent);padding:15px 18px;margin:12px 0;border-radius:0 9px 9px 0}.worked p{margin:0}.lesson-concept pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07080d;color:#e6e8ed;border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.7 var(--mono);max-width:100%;overflow-x:auto}.lesson-concept code{font-family:var(--mono);color:var(--accent-ink)}.keyword-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.keyword-list span{font:11px var(--mono);padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:var(--raised);color:var(--muted)}.recap{padding:13px 16px;background:var(--raised);border-radius:9px;color:var(--text)!important}.lesson-bottom{padding:30px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.lesson-bottom a{color:var(--accent-ink)}
+@media(max-width:650px){.lesson-shell{padding:18px 18px 48px}.lesson-top{align-items:flex-start;flex-direction:column}.lesson-hero{padding-top:30px}.lesson-concept h2{font-size:22px}}
+.prereq{border-left-color:#70b8a3;background:var(--card);padding:15px 18px;margin:14px 0}.prereq ul{padding-left:22px;margin:8px 0}.prereq li{margin:6px 0;line-height:1.65}.explain{background:var(--raised);border-left:3px solid var(--accent);padding:14px 18px;margin:12px 0 20px;border-radius:0 9px 9px 0}.explain p{margin:0 0 8px}.explain ol{padding-left:24px;margin:8px 0}.explain li{margin:6px 0;line-height:1.65}.explain strong{color:var(--text)}.token-detail{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}.token-detail ol{padding-left:23px}.token-detail li{margin:5px 0;line-height:1.6}.token-detail code{color:var(--accent-ink);font-family:var(--mono)}
+
+
+/* Sommaire interactif — mise en page éditoriale cohérente avec le guide */
+html { scroll-behavior: smooth; }
+.lesson-layout{width:min(100% - 32px, 1420px);margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:32px}
+.lesson-shell{width:100%;max-width:none;min-width:0;margin:0;padding:28px 34px 70px}
+.lesson-index{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;margin:28px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--side);box-shadow:0 14px 38px rgba(0,0,0,.16);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.lesson-index summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;color:var(--text);font-size:14px;font-weight:600;padding:1px 1px 13px}
+.lesson-index summary::-webkit-details-marker{display:none}.lesson-index summary::after{content:'⌄';font-size:16px;color:var(--muted);transition:transform .18s ease}.lesson-index[open] summary::after{transform:rotate(180deg)}
+.toc-count{font:11px var(--mono);font-weight:400;color:var(--muted);margin-left:auto;padding-right:4px}
+.toc-search{margin:0 0 12px}.toc-search label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.toc-search input{width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font-size:12px}.toc-search input::placeholder{color:var(--muted)}
+.lesson-index ol{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}.lesson-index li{margin:0;padding:0}.lesson-index li[hidden]{display:none}
+.lesson-index ol a{display:block;border-radius:7px;padding:8px 9px;color:var(--text-2);font-size:12px;line-height:1.4;text-decoration:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease;border-left:2px solid transparent}
+.lesson-index ol a:hover{background:var(--raised);color:var(--text)}.lesson-index ol a[aria-current="location"]{color:var(--accent-ink);background:var(--raised);border-left-color:var(--accent);font-weight:600}
+.toc-empty{display:none;margin:12px 4px;color:var(--muted);font-size:12px}.toc-empty.is-visible{display:block}
+.toc-backtop{display:inline-flex;margin-top:13px;padding:8px 2px 1px;color:var(--accent-ink);font-size:12px;text-decoration:none}.toc-backtop:hover{text-decoration:underline}
+.lesson-concept{scroll-margin-top:28px}
+.reading-progress{position:fixed;z-index:1000;inset:0 0 auto;height:3px;background:transparent;pointer-events:none}.reading-progress span{display:block;width:0;height:100%;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);transform-origin:left}
+@media(max-width:900px){.lesson-layout{width:min(100% - 24px,760px);display:block}.lesson-shell{padding:14px 10px 52px}.lesson-index{position:relative;top:auto;max-height:none;overflow:visible;margin:12px 10px 0;padding:12px 14px;background:var(--card);z-index:5}.lesson-index:not([open]){padding-bottom:12px}.lesson-index[open] ol{max-height:38vh;overflow:auto}.lesson-index summary{padding-bottom:0}.lesson-index[open] summary{padding-bottom:12px}.lesson-index .toc-search{margin-bottom:9px}.lesson-index ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.lesson-index ol a{padding:7px 9px}.lesson-concept{scroll-margin-top:18px}}
+@media(max-width:540px){.lesson-layout{width:100%}.lesson-index{margin:10px 18px 0}.lesson-shell{padding:10px 18px 48px}.lesson-index[open] ol{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lesson-index summary::after,.lesson-index ol a{transition:none}}
+
+
+/* PWA / iOS safe-area compatibility */
+html { min-height: 100%; min-height: 100dvh; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: rgba(232,163,61,.18); }
+.modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+.lesson-index { max-height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); scroll-padding-bottom: env(safe-area-inset-bottom); }
+.toc-backtop { padding-bottom: max(1px, env(safe-area-inset-bottom)); }
+.reading-progress { top: env(safe-area-inset-top); z-index: 900; }
+.pwa-install-hint { position:fixed; z-index:1100; left:max(14px,env(safe-area-inset-left)); right:max(14px,env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; max-width:520px; margin-inline:auto; padding:13px 14px; color:#eef0f5; background:#11141c; border:1px solid rgba(232,163,61,.45); border-radius:12px; box-shadow:0 12px 36px rgba(0,0,0,.38); font:13px/1.45 system-ui,-apple-system,sans-serif; }
+.pwa-install-hint[hidden] { display:none; }
+.pwa-install-hint button { flex:none; padding:7px 10px; border:1px solid rgba(232,163,61,.5); border-radius:7px; color:#f2c078; background:#1a1e28; font:inherit; cursor:pointer; }
+.pwa-install-hint .pwa-dismiss { padding:4px 7px; border:0; color:#a3a9b8; background:transparent; font-size:20px; }
+
+.lesson-shell { padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(52px, env(safe-area-inset-bottom)); }
+/* Keep content and controls inside iOS safe areas when viewport-fit=cover is active. */
+
+.modal-bg { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.lesson-top { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b0d14">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Engineer Roadmap">
+</head><body id="top">
+<aside class="pwa-install-hint" id="pwa-install-hint" hidden role="region" aria-label="Installation de l’application"><span class="pwa-hint-text"></span><button class="pwa-install-button" type="button" hidden>Installer</button><button class="pwa-dismiss" type="button" aria-label="Fermer" title="Fermer">×</button></aside>
+
+<div class="reading-progress" role="progressbar" aria-label="Progression de lecture" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+  <div class="lesson-layout"><aside class="lesson-index" aria-label="Sommaire des concepts"><details open><summary>Sommaire <span class="toc-count">08 concepts</span></summary><div class="toc-search"><label for="toc-filter">Filtrer les concepts…</label><input id="toc-filter" type="search" placeholder="Filtrer les concepts…" autocomplete="off"></div><nav aria-label="Sommaire"><ol><li><a href="#concept-1" aria-label="Concept 01 : Neural Networks"><span class="toc-number">01</span> · Neural Networks</a></li><li><a href="#concept-2" aria-label="Concept 02 : Backpropagation"><span class="toc-number">02</span> · Backpropagation</a></li><li><a href="#concept-3" aria-label="Concept 03 : PyTorch (or TensorFlow)"><span class="toc-number">03</span> · PyTorch (or TensorFlow)</a></li><li><a href="#concept-4" aria-label="Concept 04 : Training Techniques"><span class="toc-number">04</span> · Training Techniques</a></li><li><a href="#concept-5" aria-label="Concept 05 : Convolutional Neural Networks (CNN)"><span class="toc-number">05</span> · Convolutional Neural Networks (CNN)</a></li><li><a href="#concept-6" aria-label="Concept 06 : Sequence Models (RNN, LSTM)"><span class="toc-number">06</span> · Sequence Models (RNN, LSTM)</a></li><li><a href="#concept-7" aria-label="Concept 07 : Transfer Learning"><span class="toc-number">07</span> · Transfer Learning</a></li><li><a href="#concept-8" aria-label="Concept 08 : GPUs &amp; Compute"><span class="toc-number">08</span> · GPUs &amp; Compute</a></li></ol><p class="toc-empty" aria-live="polite">Aucun concept trouvé.</p><a class="toc-backtop" href="#top">↑ Haut de page</a></nav></details></aside><main class="lesson-shell"><nav class="lesson-top" aria-label="Navigation"><a href="ai-engineer-roadmap.html">← Retour à la feuille de route</a><div class="lesson-nav"><a href="part-04-ml.html">← Partie précédente</a><a href="part-06-nlp.html">Partie suivante →</a></div></nav>
+  <header class="lesson-hero"><div class="lesson-kicker">Guide de formation · Partie 05 / 10</div><h1>Deep Learning</h1><p>Neural networks, the technology behind modern AI Ce guide développe chacun des 8 concepts avec intuition, définition, démarche, exemple numérique, code et pièges.</p><div class="count">8 concepts · progression pédagogique du socle vers l’application</div></header>
+  
+  <article class="lesson-concept" id="concept-1">
+      <div class="lesson-kicker">Concept 01 / 08 · niveau intermédiaire</div>
+      <h2>Neural Networks</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Somme pondérée: 2×0,5+1×1−1=1. Le biais est la constante −1. ReLU garde le résultat s’il est positif, sinon donne 0.</li><li><strong>neuron</strong> : terme technique : neuron; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>weights</strong> : terme technique : weights; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>bias</strong> : terme technique : bias; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>layers</strong> : terme technique : layers; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>activation (ReLU, sigmoid)</strong> : terme technique : activation (ReLU, sigmoid); le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un neurone ressemble à un interrupteur gradué: il combine plusieurs signaux, ajoute un biais, puis une activation non linéaire; les couches assemblent des motifs.</p>
+      <h3>2. Définition précise</h3><p>Models made of layers of simple units (&#x27;neurons&#x27;). Each neuron computes a weighted sum of its inputs and applies a non-linear activation function. Stacking layers lets the network learn very complex patterns.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>neuron</span><span>weights</span><span>bias</span><span>layers</span><span>activation (ReLU, sigmoid)</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : neural networks doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « neuron » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Pour x=(2,1), poids=(0,5;1), biais=−1: somme=2×0,5+1×1−1=1, ReLU(1)=1.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Somme pondérée: 2×0,5+1×1−1=1. Le biais est la constante −1. ReLU garde le résultat s’il est positif, sinon donne 0.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>import numpy as np
+x=np.array([2.,1.]); w=np.array([.5,1.]); b=-1
+z=x@w+b
+print(max(0,z))  # ReLU(z) = 1</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : import charge une bibliothèque, numpy as np en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 2 : calculer la partie droite « np.array([2.,1.]); w=np.array([.5,1.]); b=-1 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x ». </li><li>Ligne 3 : calculer la partie droite « x@w+b » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « z ». </li><li>Ligne 4 : calculer la partie droite « 1 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « print(max(0,z))  # ReLU(z) ». </li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>numpy</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>as</code> : mot-clé de contrôle/syntaxe Python; <code>np</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>np.array</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>[</code> : ouvre liste/sélection; <code>2</code> : nombre littéral, valeur fournie; <code>.</code> : accède à une propriété/fonction; <code>,</code> : sépare arguments/éléments; <code>1</code> : nombre littéral, valeur fournie; <code>.</code> : accède à une propriété/fonction; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe; <code>;</code> : sépare instructions; <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>np.array</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>[</code> : ouvre liste/sélection; <code>.</code> : accède à une propriété/fonction; <code>5</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>1</code> : nombre littéral, valeur fournie; <code>.</code> : accède à une propriété/fonction; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe; <code>;</code> : sépare instructions; <code>b</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>-</code> : soustrait ou signe négatif; <code>1</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 3 — jetons :</strong> <code>z</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>@</code> : produit matriciel NumPy; <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>b</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>max</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>0</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>z</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># ReLU(z) = 1</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Sans non-linéarité, empiler des couches linéaires équivaut à une seule transformation linéaire; surveiller initialisation et dimensions.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Neural Networks : Models made of layers of simple units (&#x27;neurons&#x27;). Each neuron computes a weighted sum of its inputs and applies a non-linear activation function. Stacking layers lets the network learn very complex patterns. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Build a 2-layer network from scratch in NumPy to solve XOR.</p>
+    </article><article class="lesson-concept" id="concept-2">
+      <div class="lesson-kicker">Concept 02 / 08 · niveau intermédiaire</div>
+      <h2>Backpropagation</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Prédiction=poids×entrée=1×2=2. Écart=2−5=−3; perte=(−3)²=9. Gradient=2×(−3)×2=−12; mise à jour 1−0,1×(−12)=2,2.</li><li><strong>chain rule</strong> : terme technique : chain rule; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>gradients</strong> : terme technique : gradients; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>forward pass</strong> : terme technique : forward pass; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>backward pass</strong> : terme technique : backward pass; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>autograd</strong> : terme technique : autograd; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>La rétropropagation ressemble à remonter une chaîne de responsabilité: on mesure l’erreur finale et calcule la part attribuable à chaque poids.</p>
+      <h3>2. Définition précise</h3><p>The algorithm that trains neural networks. It uses the chain rule to compute how much each weight contributed to the error, propagating gradients backward from the output to the input.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>chain rule</span><span>gradients</span><span>forward pass</span><span>backward pass</span><span>autograd</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : backpropagation doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « chain rule » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Si y=w×x, x=2, cible 5, w=1: prédiction 2, perte (2−5)²=9, gradient dL/dw=2(2−5)×2=−12; un pas η=0,1 donne w=2,2.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Prédiction=poids×entrée=1×2=2. Écart=2−5=−3; perte=(−3)²=9. Gradient=2×(−3)×2=−12; mise à jour 1−0,1×(−12)=2,2.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code># Pour y=w*x et L=(y-cible)^2, dL/dw=2*(y-cible)*x
+x, cible, w, eta = 2., 5., 1., .1
+grad = 2*(w*x-cible)*x
+w -= eta*grad
+print(w)  # 2.2</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : commentaire explicatif; Python ne l’exécute pas. </li><li>Ligne 2 : calculer la partie droite « 2., 5., 1., .1 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x, cible, w, eta ». </li><li>Ligne 3 : calculer la partie droite « 2*(w*x-cible)*x » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « grad ». </li><li>Ligne 4 : calculer la partie droite « eta*grad » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « w - ». </li><li>Ligne 5 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code># Pour y=w*x et L=(y-cible)^2, dL/dw=2*(y-cible)*x</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 2 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>cible</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>eta</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>2</code> : nombre littéral, valeur fournie; <code>.</code> : accède à une propriété/fonction; <code>,</code> : sépare arguments/éléments; <code>5</code> : nombre littéral, valeur fournie; <code>.</code> : accède à une propriété/fonction; <code>,</code> : sépare arguments/éléments; <code>1</code> : nombre littéral, valeur fournie; <code>.</code> : accède à une propriété/fonction; <code>,</code> : sépare arguments/éléments; <code>.</code> : accède à une propriété/fonction; <code>1</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 3 — jetons :</strong> <code>grad</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>2</code> : nombre littéral, valeur fournie; <code>*</code> : multiplie; <code>(</code> : ouvre appel/groupe; <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>*</code> : multiplie; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>cible</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>*</code> : multiplie; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 4 — jetons :</strong> <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-=</code> : symbole de syntaxe; <code>eta</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>*</code> : multiplie; <code>grad</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 5 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># 2.2</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Gradient n’est pas une mise à jour en soi: il faut optimiser. Oublier moyenne de batch, calcul graphe ou mise à zéro gradients fausse les pas.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Backpropagation : The algorithm that trains neural networks. It uses the chain rule to compute how much each weight contributed to the error, propagating gradients backward from the output to the input. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Derive the backprop equations for a tiny network on paper.</p>
+    </article><article class="lesson-concept" id="concept-3">
+      <div class="lesson-kicker">Concept 03 / 08 · niveau intermédiaire</div>
+      <h2>PyTorch (or TensorFlow)</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>tensor</strong> : terme technique : tensor; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>autograd</strong> : terme technique : autograd; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>nn.Module</strong> : terme technique : nn.Module; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>optimizer</strong> : terme technique : optimizer; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>DataLoader</strong> : terme technique : DataLoader; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Le framework fournit des blocs de calcul et conserve le chemin des opérations pour calculer automatiquement leurs dérivées.</p>
+      <h3>2. Définition précise</h3><p>Deep learning frameworks that provide tensors on GPU, automatic differentiation and ready-made layers. PyTorch is the most widely used in research and increasingly in industry.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>tensor</span><span>autograd</span><span>nn.Module</span><span>optimizer</span><span>DataLoader</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : pytorch (or tensorflow) doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « tensor » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Un tensor x=[1,2], w=[2,3], somme x·w=8; autograd calcule d(somme)/dw=[1,2] et l’optimiseur ajuste w.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Un tensor x=[1,2], w=[2,3], somme x·w=8; autograd calcule d(somme)/dw=[1,2] et l’optimiseur ajuste w. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>import torch
+w = torch.tensor(1.0, requires_grad=True)
+loss = (2*w - 5)**2
+loss.backward()
+print(w.grad.item())  # -12</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : import charge une bibliothèque, torch en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 2 : calculer la partie droite « torch.tensor(3.0, requires_grad=True) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « w ». </li><li>Ligne 3 : calculer la partie droite « (2*w - 5)**2 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « loss ». </li><li>Ligne 4 : cette instruction exécute les noms et opérateurs indiqués; les noms entre parenthèses sont les arguments, les virgules les séparent, et le résultat sert à l’étape suivante.</li><li>Ligne 5 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>torch</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>torch.tensor</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>1.0</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>requires_grad</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>True</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>loss</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>(</code> : ouvre appel/groupe; <code>2</code> : nombre littéral, valeur fournie; <code>*</code> : multiplie; <code>w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>5</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>**</code> : puissance; <code>2</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 4 — jetons :</strong> <code>loss.backward</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 5 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>w.grad.item</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># -12</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Les formes et appareils CPU/GPU doivent correspondre. En évaluation, désactiver entraînement/dropout et ne pas oublier zero_grad.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">PyTorch (or TensorFlow) : Deep learning frameworks that provide tensors on GPU, automatic differentiation and ready-made layers. PyTorch is the most widely used in research and increasingly in industry. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Train a digit classifier on MNIST in PyTorch with a full training loop.</p>
+    </article><article class="lesson-concept" id="concept-4">
+      <div class="lesson-kicker">Concept 04 / 08 · niveau intermédiaire</div>
+      <h2>Training Techniques</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>1 000 exemples÷100 par lot=10 lots par époque. 10×20 époques=200 mises à jour. // en Python signifie division entière.</li><li><strong>batch size</strong> : terme technique : batch size; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>epochs</strong> : terme technique : epochs; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>dropout</strong> : terme technique : dropout; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>normalization</strong> : terme technique : normalization; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>learning rate schedule</strong> : terme technique : learning rate schedule; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Ce sont des réglages de l’entraînement, comme régler taille des fournées, rythme de travail et pauses pour stabiliser l’apprentissage.</p>
+      <h3>2. Définition précise</h3><p>Practical tricks that make deep networks train well: mini-batches, learning-rate schedules, dropout, batch/layer normalization, weight initialization and data augmentation.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>batch size</span><span>epochs</span><span>dropout</span><span>normalization</span><span>learning rate schedule</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : training techniques doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « batch size » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>1 000 exemples par lots de 100 = 10 mises à jour par époque; 20 époques = 200 mises à jour. Un scheduler peut réduire η de 0,01 à 0,001.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> 1 000 exemples÷100 par lot=10 lots par époque. 10×20 époques=200 mises à jour. // en Python signifie division entière.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code># 1000 exemples, lots de 100 =&gt; 10 mises à jour par époque
+batch_size, n_examples, epochs = 100, 1000, 20
+steps = (n_examples + batch_size - 1)//batch_size
+print(steps, steps*epochs)  # 10 lots/époque, 200 mises à jour</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : commentaire explicatif; Python ne l’exécute pas. </li><li>Ligne 2 : calculer la partie droite « 100, 1000, 20 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « batch_size, n_examples, epochs ». </li><li>Ligne 3 : calculer la partie droite « (n_examples + batch_size - 1)//batch_size » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « steps ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code># 1000 exemples, lots de 100 =&gt; 10 mises à jour par époque</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 2 — jetons :</strong> <code>batch_size</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>n_examples</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>epochs</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>100</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>1000</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>20</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 3 — jetons :</strong> <code>steps</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>(</code> : ouvre appel/groupe; <code>n_examples</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>batch_size</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>1</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>//</code> : division entière; <code>batch_size</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>steps</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>steps</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>*</code> : multiplie; <code>epochs</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># 10 lots/époque, 200 mises à jour</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Batch trop petit rend gradients bruyants, trop grand consomme mémoire; dropout seulement en entraînement; normalisation/augmentations doivent respecter le domaine.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Training Techniques : Practical tricks that make deep networks train well: mini-batches, learning-rate schedules, dropout, batch/layer normalization, weight initialization and data augmentation. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Add dropout and a learning-rate scheduler to a model and observe the effect.</p>
+    </article><article class="lesson-concept" id="concept-5">
+      <div class="lesson-kicker">Concept 05 / 08 · niveau intermédiaire</div>
+      <h2>Convolutional Neural Networks (CNN)</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Taille de sortie sans bord ajouté: (taille entrée−taille filtre)÷pas+1. Pour 32, filtre 3, pas 1: (32−3)÷1+1=30.</li><li><strong>convolution</strong> : terme technique : convolution; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>pooling</strong> : terme technique : pooling; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>filters</strong> : terme technique : filters; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>ResNet</strong> : terme technique : ResNet; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>computer vision</strong> : terme technique : computer vision; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Une convolution est un petit filtre qui balaie l’image comme une loupe locale; les premières couches repèrent des bords, les suivantes des formes.</p>
+      <h3>2. Définition précise</h3><p>Networks specialized for images. Convolution filters slide across the image to detect local patterns (edges, textures, shapes), building up from simple to complex features.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>convolution</span><span>pooling</span><span>filters</span><span>ResNet</span><span>computer vision</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : convolutional neural networks (cnn) doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « convolution » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Image 5×5 et filtre 3×3, stride 1 sans padding donnent une carte 3×3: (5−3)/1+1=3 de côté.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Taille de sortie sans bord ajouté: (taille entrée−taille filtre)÷pas+1. Pour 32, filtre 3, pas 1: (32−3)÷1+1=30.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code># Dimension de sortie d’une convolution sans padding
+height, width, kernel, stride = 32, 32, 3, 1
+out_h = (height-kernel)//stride + 1
+out_w = (width-kernel)//stride + 1
+print(out_h, out_w)  # 30, 30</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : commentaire explicatif; Python ne l’exécute pas. </li><li>Ligne 2 : calculer la partie droite « 32, 32, 3, 1 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « height, width, kernel, stride ». </li><li>Ligne 3 : calculer la partie droite « (height-kernel)//stride + 1 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « out_h ». </li><li>Ligne 4 : calculer la partie droite « (width-kernel)//stride + 1 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « out_w ». </li><li>Ligne 5 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code># Dimension de sortie d’une convolution sans padding</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 2 — jetons :</strong> <code>height</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>width</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>kernel</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>stride</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>32</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>32</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>3</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>1</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 3 — jetons :</strong> <code>out_h</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>(</code> : ouvre appel/groupe; <code>height</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>kernel</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>//</code> : division entière; <code>stride</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>1</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 4 — jetons :</strong> <code>out_w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>(</code> : ouvre appel/groupe; <code>width</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>-</code> : soustrait ou signe négatif; <code>kernel</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>//</code> : division entière; <code>stride</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>1</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 5 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>out_h</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>out_w</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># 30, 30</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Mauvais ordre des canaux, normalisation incohérente et augmentations qui changent l’étiquette; le pooling perd de la précision spatiale.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Convolutional Neural Networks (CNN) : Networks specialized for images. Convolution filters slide across the image to detect local patterns (edges, textures, shapes), building up from simple to complex features. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Train a small CNN on CIFAR-10 and visualize its mistakes.</p>
+    </article><article class="lesson-concept" id="concept-6">
+      <div class="lesson-kicker">Concept 06 / 08 · niveau intermédiaire</div>
+      <h2>Sequence Models (RNN, LSTM)</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>RNN</strong> : terme technique : RNN; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>LSTM</strong> : terme technique : LSTM; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>GRU</strong> : terme technique : GRU; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>vanishing gradient</strong> : terme technique : vanishing gradient; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>time series</strong> : terme technique : time series; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un RNN lit une séquence comme un lecteur qui garde une note de mémoire; LSTM ajoute des portes qui décident quoi garder/effacer.</p>
+      <h3>2. Définition précise</h3><p>Networks that process data step by step while keeping a memory, historically used for text and time series. Largely replaced by Transformers, but important to understand why.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>RNN</span><span>LSTM</span><span>GRU</span><span>vanishing gradient</span><span>time series</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : sequence models (rnn, lstm) doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « RNN » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Pour caractères A,B,C, la prédiction de C utilise l’état construit après A puis B; si l’ordre change, le sens et la sortie changent.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Pour caractères A,B,C, la prédiction de C utilise l’état construit après A puis B; si l’ordre change, le sens et la sortie changent. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code># Le même RNN met à jour une mémoire pour chaque symbole
+sequence = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;]
+state = &quot;état initial&quot;
+for token in sequence:
+    state = f&quot;f({token}, {state})&quot;
+print(state)  # l’ordre de lecture compte</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : commentaire explicatif; Python ne l’exécute pas. </li><li>Ligne 2 : calculer la partie droite « [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;] » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « sequence ». </li><li>Ligne 3 : calculer la partie droite « &quot;état initial&quot; » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « state ». </li><li>Ligne 4 : for répète le bloc indenté pour chaque élément indiqué après in.</li><li>Ligne 5 : calculer la partie droite « f&quot;f({token}, {state})&quot; » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « state ». </li><li>Ligne 6 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code># Le même RNN met à jour une mémoire pour chaque symbole</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 2 — jetons :</strong> <code>sequence</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>[</code> : ouvre liste/sélection; <code>&quot;A&quot;</code> : texte littéral/argument; <code>,</code> : sépare arguments/éléments; <code>&quot;B&quot;</code> : texte littéral/argument; <code>,</code> : sépare arguments/éléments; <code>&quot;C&quot;</code> : texte littéral/argument; <code>]</code> : ferme liste/sélection.</li><li><strong>Ligne 3 — jetons :</strong> <code>state</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>&quot;état initial&quot;</code> : texte littéral/argument.</li><li><strong>Ligne 4 — jetons :</strong> <code>for</code> : mot-clé de contrôle/syntaxe Python; <code>token</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>in</code> : mot-clé de contrôle/syntaxe Python; <code>sequence</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>:</code> : introduit bloc ou paire clé-valeur.</li><li><strong>Ligne 5 — jetons :</strong> <code>state</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>f</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>&quot;f({token}, {state})&quot;</code> : texte littéral/argument.</li><li><strong>Ligne 6 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>state</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># l’ordre de lecture compte</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>RNN simples oublient les dépendances lointaines (gradients évanescents); padding et masques doivent empêcher de traiter les positions fictives.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Sequence Models (RNN, LSTM) : Networks that process data step by step while keeping a memory, historically used for text and time series. Largely replaced by Transformers, but important to understand why. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Train an LSTM to predict the next character of a text.</p>
+    </article><article class="lesson-concept" id="concept-7">
+      <div class="lesson-kicker">Concept 07 / 08 · niveau intermédiaire</div>
+      <h2>Transfer Learning</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>pre-trained model</strong> : terme technique : pre-trained model; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>fine-tuning</strong> : terme technique : fine-tuning; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>frozen layers</strong> : terme technique : frozen layers; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>Hugging Face</strong> : terme technique : Hugging Face; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Partir d’un modèle pré-entraîné, c’est réutiliser des compétences générales puis lui apprendre le vocabulaire de la tâche locale.</p>
+      <h3>2. Définition précise</h3><p>Reusing a model pre-trained on a huge dataset and adapting it to your task with little data. This is how most real-world deep learning is done today.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>pre-trained model</span><span>fine-tuning</span><span>frozen layers</span><span>Hugging Face</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : transfer learning doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « pre-trained model » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Sur 200 photos étiquetées, geler le backbone, remplacer la tête 1 000 classes par 3 puis entraîner la tête; ensuite dégeler prudemment quelques couches.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Sur 200 photos étiquetées, geler le backbone, remplacer la tête 1 000 classes par 3 puis entraîner la tête; ensuite dégeler prudemment quelques couches. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from torchvision import models
+model = models.resnet18(weights=&quot;DEFAULT&quot;)
+for param in model.parameters(): param.requires_grad = False
+import torch.nn as nn
+model.fc = nn.Linear(model.fc.in_features, 3)  # nouvelle tête pour 3 classes
+# Entraîner d’abord model.fc sur les images étiquetées.</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : calculer la partie droite « models.resnet18(weights=&quot;DEFAULT&quot;) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model ». </li><li>Ligne 3 : for répète le bloc indenté pour chaque élément indiqué après in.</li><li>Ligne 4 : import charge une bibliothèque, torch.nn as nn en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 5 : calculer la partie droite « nn.Linear(model.fc.in_features, 3)  # nouvelle tête pour 3 classes » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model.fc ». </li><li>Ligne 6 : commentaire explicatif; Python ne l’exécute pas. </li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>torchvision</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>models</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>model</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>models.resnet18</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>weights</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>&quot;DEFAULT&quot;</code> : texte littéral/argument; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>for</code> : mot-clé de contrôle/syntaxe Python; <code>param</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>in</code> : mot-clé de contrôle/syntaxe Python; <code>model.parameters</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>:</code> : introduit bloc ou paire clé-valeur; <code>param.requires_grad</code> : symbole de syntaxe; <code>=</code> : affecte le résultat; <code>False</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 4 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>torch.nn</code> : symbole de syntaxe; <code>as</code> : mot-clé de contrôle/syntaxe Python; <code>nn</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 5 — jetons :</strong> <code>model.fc</code> : symbole de syntaxe; <code>=</code> : affecte le résultat; <code>nn.Linear</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>model.fc.in_features</code> : symbole de syntaxe; <code>,</code> : sépare arguments/éléments; <code>3</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code># nouvelle tête pour 3 classes</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 6 — jetons :</strong> <code># Entraîner d’abord model.fc sur les images étiquetées.</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Ne pas oublier de réinitialiser la tête et vérifier le prétraitement attendu. Fine-tuning trop agressif peut détruire les acquis; données de validation distinctes.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Transfer Learning : Reusing a model pre-trained on a huge dataset and adapting it to your task with little data. This is how most real-world deep learning is done today. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Fine-tune a pre-trained ResNet to classify your own photos.</p>
+    </article><article class="lesson-concept" id="concept-8">
+      <div class="lesson-kicker">Concept 08 / 08 · niveau intermédiaire</div>
+      <h2>GPUs &amp; Compute</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Une matrice 1 000×1 000 contient 1 000 000 nombres. Pour chaque case, environ 1 000 multiplications et additions: environ 2×1 000×1 000×1 000=2 milliards d’opérations.</li><li><strong>CUDA</strong> : terme technique : CUDA; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>VRAM</strong> : terme technique : VRAM; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>mixed precision</strong> : terme technique : mixed precision; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>distributed training</strong> : terme technique : distributed training; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un CPU est quelques ouvriers polyvalents; un GPU est une grande équipe exécutant beaucoup de petites multiplications simultanément.</p>
+      <h3>2. Définition précise</h3><p>Deep learning relies on massive parallel matrix computations, which GPUs perform far faster than CPUs. You should understand memory limits, mixed precision and how to use cloud GPUs.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>CUDA</span><span>VRAM</span><span>mixed precision</span><span>distributed training</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : gpus &amp; compute doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « CUDA » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Une matrice 1 000×1 000 exige environ 2×10⁹ opérations (multiplications-additions); calculs parallèles accélèrent, mais transferts et mémoire peuvent devenir le goulot.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Une matrice 1 000×1 000 contient 1 000 000 nombres. Pour chaque case, environ 1 000 multiplications et additions: environ 2×1 000×1 000×1 000=2 milliards d’opérations.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>import torch
+print(torch.cuda.is_available())
+if torch.cuda.is_available():
+    x = torch.randn(1000,1000, device=&quot;cuda&quot;)
+    print((x @ x).shape)  # calcul matriciel sur GPU</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : import charge une bibliothèque, torch en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 2 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li><li>Ligne 3 : if teste une condition; le bloc indenté s’exécute seulement si elle est vraie.</li><li>Ligne 4 : calculer la partie droite « torch.randn(1000,1000, device=&quot;cuda&quot;) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « x ». </li><li>Ligne 5 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>torch</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>torch.cuda.is_available</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>if</code> : mot-clé de contrôle/syntaxe Python; <code>torch.cuda.is_available</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>:</code> : introduit bloc ou paire clé-valeur.</li><li><strong>Ligne 4 — jetons :</strong> <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>torch.randn</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>1000</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>1000</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>device</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>&quot;cuda&quot;</code> : texte littéral/argument; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 5 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>(</code> : ouvre appel/groupe; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>@</code> : produit matriciel NumPy; <code>x</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>.</code> : accède à une propriété/fonction; <code>shape</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># calcul matriciel sur GPU</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>VRAM insuffisante provoque OOM; petits lots, précision mixte ou checkpointing aident. GPU n’accélère pas tâches séquentielles ou transferts dominants.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">GPUs &amp; Compute : Deep learning relies on massive parallel matrix computations, which GPUs perform far faster than CPUs. You should understand memory limits, mixed precision and how to use cloud GPUs. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Run the same training on CPU and on a free cloud GPU and compare times.</p>
+    </article>
+  <nav class="lesson-bottom" aria-label="Navigation entre parties"><a href="ai-engineer-roadmap.html">↩ Toutes les parties</a><a href="part-04-ml.html">← Partie précédente</a><a href="part-06-nlp.html">Partie suivante →</a></nav></main></div>
+<script>
+(()=>{
+ const panel=document.querySelector('.lesson-index'), list=panel?.querySelector('ol'), links=[...document.querySelectorAll('.lesson-index ol a')];
+ const concepts=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+ const filter=panel?.querySelector('input[type="search"]'), empty=panel?.querySelector('.toc-empty'), progress=document.querySelector('.reading-progress span');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function activate(id){links.forEach(a=>{const on=a.hash==='#'+id;if(on){a.setAttribute('aria-current','location');a.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced.matches?'auto':'smooth'})}else a.removeAttribute('aria-current')})}
+ links.forEach(a=>a.addEventListener('click',()=>{const id=decodeURIComponent(a.hash.slice(1));activate(id);if(innerWidth<900&&panel.open)panel.open=false}));
+ if(filter)filter.addEventListener('input',()=>{const q=filter.value.trim().toLocaleLowerCase('fr');let shown=0;for(const li of list.children){const match=li.textContent.toLocaleLowerCase('fr').includes(q);li.hidden=!match;if(match)shown++}empty?.classList.toggle('is-visible',shown===0)});
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);if(visible.length)activate(visible[0].target.id)},{rootMargin:'-12% 0px -72% 0px',threshold:0});concepts.forEach(c=>observer.observe(c))}
+ let ticking=false;function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;const pct=max>0?Math.min(100,scrollY/max*100):0;progress.style.width=pct+'%';document.querySelector('.reading-progress').setAttribute('aria-valuenow',Math.round(pct));ticking=false}addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(updateProgress);ticking=true}},{passive:true});addEventListener('resize',updateProgress);updateProgress();
+ if(location.hash&&concepts.some(c=>c.id===decodeURIComponent(location.hash.slice(1))))activate(decodeURIComponent(location.hash.slice(1)));
+})();
+</script>
+<script src="./pwa.js" defer></script>
+</body></html>
