@@ -19,9 +19,7 @@ const ASSETS = [
   "offline.html",
   "icon-192.png",
   "icon-512.png",
-  "icon-maskable-512.png",
-  "apple-touch-icon.png",
-  "favicon-32.png"
+  "icon-maskable-512.png"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
 self.addEventListener('install', event => {
