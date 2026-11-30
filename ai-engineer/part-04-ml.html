@@ -1,0 +1,901 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>04 — Classical Machine Learning | Ingénierie IA</title><style>
+  :root {
+    --bg: #0b0d14;
+    --side: #07080d;
+    --card: #11141c;
+    --raised: #1a1e28;
+    --hover: #12151d;
+    --line: rgba(238, 240, 245, .08);
+    --line-strong: rgba(238, 240, 245, .14);
+    --text: #eef0f5;
+    --text-2: #a3a9b8;
+    --muted: #7a8296;
+    --accent: #e8a33d;
+    --accent-ink: #f2c078;
+    --tick-off: #232732;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  body.light {
+    --bg: #f5f7fa;
+    --side: #eef1f6;
+    --card: #ffffff;
+    --raised: #eceff4;
+    --hover: #e9edf3;
+    --line: rgba(17, 24, 39, .08);
+    --line-strong: rgba(17, 24, 39, .14);
+    --text: #111827;
+    --text-2: #4b5565;
+    --muted: #6b7487;
+    --accent: #c47a12;
+    --accent-ink: #8a5200;
+    --tick-off: #dde2ea;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; }
+  svg { display: block; flex: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 16px 16px;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    min-height: 32px;
+  }
+  .brand .mark { color: var(--text-2); }
+  .wordmark {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search svg {
+    position: absolute;
+    left: 10px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    transition: border-color .16s var(--ease), background-color .16s var(--ease);
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:hover { border-color: var(--line-strong); }
+  .search input:focus { outline: none; border-color: var(--line-strong); background: var(--raised); }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .nav-block {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .nav-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    text-align: left;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .nav-num {
+    width: 18px;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-name {
+    flex: 1;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-count {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-item.active .nav-num,
+  .nav-item.active .nav-count { color: var(--text-2); }
+
+  .side-foot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); color: var(--text-2); border-color: var(--line-strong); }
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .text-btn:hover { background: var(--hover); color: var(--text); }
+
+  /* ---------- Main ---------- */
+  .main {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 40px 72px;
+  }
+
+  .overview {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .overview-copy { max-width: 560px; }
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.015em;
+    margin-bottom: 12px;
+  }
+  .lede {
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+
+  .overview-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    padding-top: 2px;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-figure {
+    color: var(--accent-ink);
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+  .count-total {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .count-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .ticks {
+    display: flex;
+    gap: 14px;
+    margin-top: 16px;
+    max-width: 100%;
+  }
+  .tick-group {
+    display: flex;
+    gap: 2px;
+  }
+  .tick {
+    width: 4px;
+    height: 28px;
+    border-radius: 1px;
+    background: var(--tick-off);
+    transition: background-color .16s var(--ease);
+  }
+  .tick.on { background: var(--accent); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .seg {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .seg:hover { color: var(--text); }
+  .seg.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity .16s var(--ease);
+  }
+  .primary-btn:hover { opacity: .88; }
+  .primary-btn:active { opacity: .82; }
+
+  /* ---------- Sections ---------- */
+  .section + .section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-head h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .section-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .section.complete .section-meta { color: var(--accent-ink); }
+  .section-desc {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+    margin: 6px 0 16px;
+    max-width: 72ch;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---------- Concept rows ---------- */
+  .concept {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    overflow: hidden;
+    transition: border-color .16s var(--ease);
+  }
+  .concept:hover { border-color: var(--line-strong); }
+  .concept-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .check-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity .16s var(--ease);
+  }
+  .concept.done .check-slot { opacity: 1; }
+  .concept-title {
+    flex: 1;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color .16s var(--ease);
+  }
+  .concept.done .concept-title { color: var(--text-2); }
+  .concept-level {
+    flex: none;
+    width: 84px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chev {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--muted);
+    transition: transform .18s var(--ease), color .16s var(--ease);
+  }
+  .concept-head:hover .chev { color: var(--text-2); }
+  .concept-head:focus-visible { outline-offset: -2px; border-radius: 8px; }
+  .concept.open .chev { transform: rotate(180deg); }
+
+  .concept-body {
+    display: none;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .concept.open .concept-body {
+    display: block;
+    animation: rise .2s var(--ease);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .concept-desc {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+    max-width: 76ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--raised);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--text-2);
+  }
+  .practice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+  .practice-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .practice p {
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+  .learn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .learn input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .learn input:hover { border-color: var(--text-2); }
+  .learn input::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-left: 1.5px solid var(--bg);
+    border-bottom: 1.5px solid var(--bg);
+    transform: rotate(-45deg) translate(0, -1px);
+    opacity: 0;
+  }
+  .learn input:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .learn input:checked::after { opacity: 1; }
+
+  .empty {
+    padding: 64px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 5, 10, .68);
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    animation: rise .22s var(--ease);
+  }
+  .modal:focus,
+  .modal:focus-visible { outline: none; }
+  .modal-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .modal h3 {
+    margin: 8px 0 12px;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+  .modal-prompt {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .modal .answer { display: none; margin-top: 16px; }
+  .modal .answer.show { display: block; animation: rise .2s var(--ease); }
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .ghost-btn:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+  .modal-actions .spacer { flex: 1; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1360px) {
+    .overview { flex-direction: column; align-items: stretch; gap: 24px; }
+    .overview-progress { align-items: flex-start; }
+  }
+  @media (max-width: 960px) {
+    .shell { display: block; }
+    .sidebar {
+      position: static;
+      height: auto;
+      gap: 14px;
+      padding: 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-block { flex: none; }
+    .nav-label { display: none; }
+    .nav {
+      flex-direction: row;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px 2px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-item {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .nav-num, .nav-count { display: none; }
+    .nav-name { font-size: 12.5px; }
+    .side-foot { padding-top: 10px; }
+    .main { padding: 24px 16px 56px; }
+    h1 { font-size: 26px; }
+    .lede { font-size: 14px; line-height: 22px; }
+    .count-figure { font-size: 34px; }
+    .toolbar { margin-bottom: 24px; }
+    .segmented { max-width: 100%; overflow-x: auto; }
+    .concept-level { display: none; }
+  }
+  @media (max-width: 540px) {
+    .ticks { gap: 4px; }
+    .tick-group { gap: 1px; }
+    .tick { width: 3px; height: 18px; }
+    .concept-head { padding: 12px; gap: 8px; }
+    .concept-body { padding: 14px 12px; }
+    .toolbar-actions { width: 100%; justify-content: flex-end; }
+    .modal { padding: 20px; }
+    .modal-actions .spacer { display: none; }
+    #fcNext { margin-left: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+/* Pages pédagogiques: même palette et typographie, lecture longue optimisée */
+.lesson-shell{max-width:1040px;margin:0 auto;padding:28px 34px 70px}.lesson-top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.lesson-top a,.guide-link{color:var(--accent-ink);text-decoration:none}.lesson-top a:hover,.guide-link:hover{text-decoration:underline}.lesson-nav{display:flex;gap:10px;flex-wrap:wrap}.lesson-nav a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text-2);text-decoration:none}.lesson-nav a:hover{border-color:var(--accent);color:var(--text)}
+.lesson-hero{padding:44px 0 28px;border-bottom:1px solid var(--line)}.lesson-kicker{font:12px var(--mono);letter-spacing:.12em;color:var(--accent-ink);text-transform:uppercase}.lesson-hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.035em;margin:12px 0}.lesson-hero p{max-width:70ch;color:var(--text-2);font-size:17px}.lesson-hero .count{margin-top:18px;font:12px var(--mono);color:var(--muted)}
+.lesson-index{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.lesson-index h2{font-size:15px;margin-bottom:12px}.lesson-index ol{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding-left:22px}.lesson-index a{color:var(--text-2);text-decoration:none}.lesson-index a:hover{color:var(--accent-ink)}
+.lesson-concept{padding:28px 0 32px;border-bottom:1px solid var(--line);scroll-margin-top:20px}.lesson-concept h2{font-size:25px;line-height:1.2;margin:0 0 14px}.lesson-concept h3{font-size:14px;color:var(--accent-ink);font-weight:500;margin:22px 0 7px}.lesson-concept p,.lesson-concept li{font-size:15px;line-height:1.75;color:var(--text-2);max-width:82ch}.lesson-concept strong{color:var(--text)}.lesson-concept ol,.lesson-concept ul{padding-left:24px}.lesson-concept li{padding:2px 0}.worked{background:var(--card);border-left:3px solid var(--accent);padding:15px 18px;margin:12px 0;border-radius:0 9px 9px 0}.worked p{margin:0}.lesson-concept pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07080d;color:#e6e8ed;border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.7 var(--mono);max-width:100%;overflow-x:auto}.lesson-concept code{font-family:var(--mono);color:var(--accent-ink)}.keyword-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.keyword-list span{font:11px var(--mono);padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:var(--raised);color:var(--muted)}.recap{padding:13px 16px;background:var(--raised);border-radius:9px;color:var(--text)!important}.lesson-bottom{padding:30px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.lesson-bottom a{color:var(--accent-ink)}
+@media(max-width:650px){.lesson-shell{padding:18px 18px 48px}.lesson-top{align-items:flex-start;flex-direction:column}.lesson-hero{padding-top:30px}.lesson-concept h2{font-size:22px}}
+.prereq{border-left-color:#70b8a3;background:var(--card);padding:15px 18px;margin:14px 0}.prereq ul{padding-left:22px;margin:8px 0}.prereq li{margin:6px 0;line-height:1.65}.explain{background:var(--raised);border-left:3px solid var(--accent);padding:14px 18px;margin:12px 0 20px;border-radius:0 9px 9px 0}.explain p{margin:0 0 8px}.explain ol{padding-left:24px;margin:8px 0}.explain li{margin:6px 0;line-height:1.65}.explain strong{color:var(--text)}.token-detail{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}.token-detail ol{padding-left:23px}.token-detail li{margin:5px 0;line-height:1.6}.token-detail code{color:var(--accent-ink);font-family:var(--mono)}
+
+
+/* Sommaire interactif — mise en page éditoriale cohérente avec le guide */
+html { scroll-behavior: smooth; }
+.lesson-layout{width:min(100% - 32px, 1420px);margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:32px}
+.lesson-shell{width:100%;max-width:none;min-width:0;margin:0;padding:28px 34px 70px}
+.lesson-index{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;margin:28px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--side);box-shadow:0 14px 38px rgba(0,0,0,.16);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.lesson-index summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;color:var(--text);font-size:14px;font-weight:600;padding:1px 1px 13px}
+.lesson-index summary::-webkit-details-marker{display:none}.lesson-index summary::after{content:'⌄';font-size:16px;color:var(--muted);transition:transform .18s ease}.lesson-index[open] summary::after{transform:rotate(180deg)}
+.toc-count{font:11px var(--mono);font-weight:400;color:var(--muted);margin-left:auto;padding-right:4px}
+.toc-search{margin:0 0 12px}.toc-search label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.toc-search input{width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font-size:12px}.toc-search input::placeholder{color:var(--muted)}
+.lesson-index ol{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}.lesson-index li{margin:0;padding:0}.lesson-index li[hidden]{display:none}
+.lesson-index ol a{display:block;border-radius:7px;padding:8px 9px;color:var(--text-2);font-size:12px;line-height:1.4;text-decoration:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease;border-left:2px solid transparent}
+.lesson-index ol a:hover{background:var(--raised);color:var(--text)}.lesson-index ol a[aria-current="location"]{color:var(--accent-ink);background:var(--raised);border-left-color:var(--accent);font-weight:600}
+.toc-empty{display:none;margin:12px 4px;color:var(--muted);font-size:12px}.toc-empty.is-visible{display:block}
+.toc-backtop{display:inline-flex;margin-top:13px;padding:8px 2px 1px;color:var(--accent-ink);font-size:12px;text-decoration:none}.toc-backtop:hover{text-decoration:underline}
+.lesson-concept{scroll-margin-top:28px}
+.reading-progress{position:fixed;z-index:1000;inset:0 0 auto;height:3px;background:transparent;pointer-events:none}.reading-progress span{display:block;width:0;height:100%;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);transform-origin:left}
+@media(max-width:900px){.lesson-layout{width:min(100% - 24px,760px);display:block}.lesson-shell{padding:14px 10px 52px}.lesson-index{position:relative;top:auto;max-height:none;overflow:visible;margin:12px 10px 0;padding:12px 14px;background:var(--card);z-index:5}.lesson-index:not([open]){padding-bottom:12px}.lesson-index[open] ol{max-height:38vh;overflow:auto}.lesson-index summary{padding-bottom:0}.lesson-index[open] summary{padding-bottom:12px}.lesson-index .toc-search{margin-bottom:9px}.lesson-index ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.lesson-index ol a{padding:7px 9px}.lesson-concept{scroll-margin-top:18px}}
+@media(max-width:540px){.lesson-layout{width:100%}.lesson-index{margin:10px 18px 0}.lesson-shell{padding:10px 18px 48px}.lesson-index[open] ol{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lesson-index summary::after,.lesson-index ol a{transition:none}}
+
+
+/* PWA / iOS safe-area compatibility */
+html { min-height: 100%; min-height: 100dvh; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: rgba(232,163,61,.18); }
+.modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+.lesson-index { max-height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); scroll-padding-bottom: env(safe-area-inset-bottom); }
+.toc-backtop { padding-bottom: max(1px, env(safe-area-inset-bottom)); }
+.reading-progress { top: env(safe-area-inset-top); z-index: 900; }
+.pwa-install-hint { position:fixed; z-index:1100; left:max(14px,env(safe-area-inset-left)); right:max(14px,env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; max-width:520px; margin-inline:auto; padding:13px 14px; color:#eef0f5; background:#11141c; border:1px solid rgba(232,163,61,.45); border-radius:12px; box-shadow:0 12px 36px rgba(0,0,0,.38); font:13px/1.45 system-ui,-apple-system,sans-serif; }
+.pwa-install-hint[hidden] { display:none; }
+.pwa-install-hint button { flex:none; padding:7px 10px; border:1px solid rgba(232,163,61,.5); border-radius:7px; color:#f2c078; background:#1a1e28; font:inherit; cursor:pointer; }
+.pwa-install-hint .pwa-dismiss { padding:4px 7px; border:0; color:#a3a9b8; background:transparent; font-size:20px; }
+
+.lesson-shell { padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(52px, env(safe-area-inset-bottom)); }
+/* Keep content and controls inside iOS safe areas when viewport-fit=cover is active. */
+
+.modal-bg { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.lesson-top { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b0d14">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Engineer Roadmap">
+</head><body id="top">
+<aside class="pwa-install-hint" id="pwa-install-hint" hidden role="region" aria-label="Installation de l’application"><span class="pwa-hint-text"></span><button class="pwa-install-button" type="button" hidden>Installer</button><button class="pwa-dismiss" type="button" aria-label="Fermer" title="Fermer">×</button></aside>
+
+<div class="reading-progress" role="progressbar" aria-label="Progression de lecture" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+  <div class="lesson-layout"><aside class="lesson-index" aria-label="Sommaire des concepts"><details open><summary>Sommaire <span class="toc-count">08 concepts</span></summary><div class="toc-search"><label for="toc-filter">Filtrer les concepts…</label><input id="toc-filter" type="search" placeholder="Filtrer les concepts…" autocomplete="off"></div><nav aria-label="Sommaire"><ol><li><a href="#concept-1" aria-label="Concept 01 : Supervised Learning"><span class="toc-number">01</span> · Supervised Learning</a></li><li><a href="#concept-2" aria-label="Concept 02 : Unsupervised Learning"><span class="toc-number">02</span> · Unsupervised Learning</a></li><li><a href="#concept-3" aria-label="Concept 03 : Loss Functions"><span class="toc-number">03</span> · Loss Functions</a></li><li><a href="#concept-4" aria-label="Concept 04 : Overfitting &amp; Underfitting"><span class="toc-number">04</span> · Overfitting &amp; Underfitting</a></li><li><a href="#concept-5" aria-label="Concept 05 : Evaluation Metrics"><span class="toc-number">05</span> · Evaluation Metrics</a></li><li><a href="#concept-6" aria-label="Concept 06 : Decision Trees &amp; Ensembles"><span class="toc-number">06</span> · Decision Trees &amp; Ensembles</a></li><li><a href="#concept-7" aria-label="Concept 07 : Hyperparameter Tuning"><span class="toc-number">07</span> · Hyperparameter Tuning</a></li><li><a href="#concept-8" aria-label="Concept 08 : scikit-learn"><span class="toc-number">08</span> · scikit-learn</a></li></ol><p class="toc-empty" aria-live="polite">Aucun concept trouvé.</p><a class="toc-backtop" href="#top">↑ Haut de page</a></nav></details></aside><main class="lesson-shell"><nav class="lesson-top" aria-label="Navigation"><a href="ai-engineer-roadmap.html">← Retour à la feuille de route</a><div class="lesson-nav"><a href="part-03-data.html">← Partie précédente</a><a href="part-05-dl.html">Partie suivante →</a></div></nav>
+  <header class="lesson-hero"><div class="lesson-kicker">Guide de formation · Partie 04 / 10</div><h1>Classical Machine Learning</h1><p>The fundamentals of learning from data, still used everywhere Ce guide développe chacun des 8 concepts avec intuition, définition, démarche, exemple numérique, code et pièges.</p><div class="count">8 concepts · progression pédagogique du socle vers l’application</div></header>
+  
+  <article class="lesson-concept" id="concept-1">
+      <div class="lesson-kicker">Concept 01 / 08 · niveau débutant</div>
+      <h2>Supervised Learning</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>labels</strong> : réponses correctes attachées aux exemples.</li><li><strong>regression</strong> : prédiction d’un nombre.</li><li><strong>classification</strong> : choix d’une catégorie.</li><li><strong>linear regression</strong> : terme technique : linear regression; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>logistic regression</strong> : terme technique : logistic regression; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un professeur fournit des exemples avec la réponse: le modèle apprend le lien entrée-sortie pour répondre à de nouveaux cas.</p>
+      <h3>2. Définition précise</h3><p>Learning from labeled examples (input → correct output). Two main tasks: regression (predict a number, e.g. a price) and classification (predict a category, e.g. spam or not).</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>labels</span><span>regression</span><span>classification</span><span>linear regression</span><span>logistic regression</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : supervised learning doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « labels » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Régression: prix prédit 120 k€ contre 100 k€, erreur absolue 20 k€. Classification: prédire spam/non-spam à partir d’exemples étiquetés.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Régression: prix prédit 120 k€ contre 100 k€, erreur absolue 20 k€. Classification: prédire spam/non-spam à partir d’exemples étiquetés. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from sklearn.linear_model import LinearRegression
+model = LinearRegression().fit([[1],[2],[3]], [2,4,6])
+print(model.predict([[4]])[0])  # proche de 8</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : calculer la partie droite « LinearRegression().fit([[1],[2],[3]], [2,4,6]) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model ». </li><li>Ligne 3 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.linear_model</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>LinearRegression</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>model</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>LinearRegression</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>.</code> : accède à une propriété/fonction; <code>fit</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>[</code> : ouvre liste/sélection; <code>[</code> : ouvre liste/sélection; <code>1</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>,</code> : sépare arguments/éléments; <code>[</code> : ouvre liste/sélection; <code>2</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>,</code> : sépare arguments/éléments; <code>[</code> : ouvre liste/sélection; <code>3</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>]</code> : ferme liste/sélection; <code>,</code> : sépare arguments/éléments; <code>[</code> : ouvre liste/sélection; <code>2</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>4</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>6</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>model.predict</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>[</code> : ouvre liste/sélection; <code>[</code> : ouvre liste/sélection; <code>4</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe; <code>[</code> : ouvre liste/sélection; <code>0</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe; <code># proche de 8</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Les étiquettes doivent être fiables et disponibles au moment de la prédiction. Un bon score train seul ne prouve pas la généralisation.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Supervised Learning : Learning from labeled examples (input → correct output). Two main tasks: regression (predict a number, e.g. a price) and classification (predict a category, e.g. spam or not). Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Train a logistic regression classifier on the Iris dataset.</p>
+    </article><article class="lesson-concept" id="concept-2">
+      <div class="lesson-kicker">Concept 02 / 08 · niveau débutant</div>
+      <h2>Unsupervised Learning</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Distance sur une droite = écart. Centre d’un groupe = moyenne : (1+2)÷2=1,5; (8+9)÷2=8,5. k est le nombre de groupes, ici 2.</li><li><strong>k-means</strong> : terme technique : k-means; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>clustering</strong> : terme technique : clustering; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>PCA</strong> : terme technique : PCA; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>anomaly detection</strong> : terme technique : anomaly detection; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Sans corrigé, le modèle cherche des formes ou groupes dans les données, comme ranger des objets similaires sans connaître leurs noms.</p>
+      <h3>2. Définition précise</h3><p>Finding structure in data without labels: grouping similar items (clustering) or compressing data while preserving information (dimensionality reduction).</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>k-means</span><span>clustering</span><span>PCA</span><span>anomaly detection</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : unsupervised learning doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « k-means » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Pour k-means, points 1,2,8,9 et k=2: centres proches de 1,5 et 8,5; affectations minimisent les distances aux centres.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Distance sur une droite = écart. Centre d’un groupe = moyenne : (1+2)÷2=1,5; (8+9)÷2=8,5. k est le nombre de groupes, ici 2.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from sklearn.cluster import KMeans
+X = [[1],[2],[8],[9]]
+model = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X)
+print(model.cluster_centers_.ravel())  # proche de 1.5 et 8.5</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : calculer la partie droite « [[1],[2],[8],[9]] » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « X ». </li><li>Ligne 3 : calculer la partie droite « KMeans(n_clusters=2, n_init=10, random_state=0).fit(X) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.cluster</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>KMeans</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>X</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>[</code> : ouvre liste/sélection; <code>[</code> : ouvre liste/sélection; <code>1</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>,</code> : sépare arguments/éléments; <code>[</code> : ouvre liste/sélection; <code>2</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>,</code> : sépare arguments/éléments; <code>[</code> : ouvre liste/sélection; <code>8</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>,</code> : sépare arguments/éléments; <code>[</code> : ouvre liste/sélection; <code>9</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>]</code> : ferme liste/sélection.</li><li><strong>Ligne 3 — jetons :</strong> <code>model</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>KMeans</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>n_clusters</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>2</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>n_init</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>10</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>random_state</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>0</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>.</code> : accède à une propriété/fonction; <code>fit</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>X</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>model.cluster_centers_.ravel</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># proche de 1.5 et 8.5</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Le résultat dépend de l’échelle, de k et de l’initialisation; un groupe mathématique n’est pas forcément une catégorie utile à l’entreprise.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Unsupervised Learning : Finding structure in data without labels: grouping similar items (clustering) or compressing data while preserving information (dimensionality reduction). Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Cluster customers with k-means and visualize the groups using PCA.</p>
+    </article><article class="lesson-concept" id="concept-3">
+      <div class="lesson-kicker">Concept 03 / 08 · niveau débutant</div>
+      <h2>Loss Functions</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Une erreur = prédiction moins réponse attendue; carré signifie multiplier par soi-même. Exemple: (5−3)²=2²=4. MSE moyenne ces carrés. ln est le logarithme naturel; −ln(0,8)≈0,223 est une pénalité calculée par la machine.</li><li><strong>MSE</strong> : terme technique : MSE; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>cross-entropy</strong> : terme technique : cross-entropy; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>objective</strong> : terme technique : objective; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>cost function</strong> : terme technique : cost function; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>La fonction de perte est le score d’erreur qui dit au système dans quelle direction progresser; ce n’est pas toujours le score métier final.</p>
+      <h3>2. Définition précise</h3><p>A loss function measures how wrong the model&#x27;s predictions are. Training means minimizing it. Mean squared error is common for regression, cross-entropy for classification.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>MSE</span><span>cross-entropy</span><span>objective</span><span>cost function</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : loss functions doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « MSE » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Vraie valeur 3, prédiction 5: MSE=(5−3)²=4. Pour classe vraie A et probabilité p(A)=0,8, log-loss=−ln(0,8)≈0,223.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Une erreur = prédiction moins réponse attendue; carré signifie multiplier par soi-même. Exemple: (5−3)²=2²=4. MSE moyenne ces carrés. ln est le logarithme naturel; −ln(0,8)≈0,223 est une pénalité calculée par la machine.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>import numpy as np
+y, p = 1, 0.8
+print(-np.log(p))  # log-loss ≈ 0.223
+print((5-3)**2)   # MSE pour cible 3, prédiction 5 : 4</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : import charge une bibliothèque, numpy as np en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 2 : calculer la partie droite « 1, 0.8 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « y, p ». </li><li>Ligne 3 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>numpy</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>as</code> : mot-clé de contrôle/syntaxe Python; <code>np</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>y</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>p</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>1</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>0.8</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 3 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>-</code> : soustrait ou signe négatif; <code>np.log</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>p</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe; <code># log-loss ≈ 0.223</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>(</code> : ouvre appel/groupe; <code>5</code> : nombre littéral, valeur fournie; <code>-</code> : soustrait ou signe négatif; <code>3</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>**</code> : puissance; <code>2</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code># MSE pour cible 3, prédiction 5 : 4</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Une perte mal alignée avec le coût réel encourage le mauvais comportement; moyenne et somme ont des échelles différentes; surveiller les valeurs extrêmes.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Loss Functions : A loss function measures how wrong the model&#x27;s predictions are. Training means minimizing it. Mean squared error is common for regression, cross-entropy for classification. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Compute MSE and cross-entropy by hand for a few predictions.</p>
+    </article><article class="lesson-concept" id="concept-4">
+      <div class="lesson-kicker">Concept 04 / 08 · niveau débutant</div>
+      <h2>Overfitting &amp; Underfitting</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>generalization</strong> : terme technique : generalization; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>bias-variance tradeoff</strong> : terme technique : bias-variance tradeoff; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>regularization</strong> : terme technique : regularization; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>early stopping</strong> : terme technique : early stopping; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un élève qui mémorise le corrigé échoue sur un nouvel exercice (surapprentissage); un élève qui n’a pas appris la règle échoue partout (sous-apprentissage).</p>
+      <h3>2. Définition précise</h3><p>Overfitting: the model memorizes the training data and fails on new data. Underfitting: the model is too simple to capture the pattern. The goal is generalization, performing well on unseen data.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>generalization</span><span>bias-variance tradeoff</span><span>regularization</span><span>early stopping</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : overfitting &amp; underfitting doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « generalization » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Erreurs train/test: modèle A 2%/25% = surajusté; modèle B 20%/22% = trop simple; modèle C 8%/10% généralise mieux.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Erreurs train/test: modèle A 2%/25% = surajusté; modèle B 20%/22% = trop simple; modèle C 8%/10% généralise mieux. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from sklearn.tree import DecisionTreeClassifier
+for depth in [1, 3, None]:
+    model = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train,y_train)
+    print(depth, model.score(X_train,y_train), model.score(X_val,y_val))</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : for répète le bloc indenté pour chaque élément indiqué après in.</li><li>Ligne 3 : calculer la partie droite « DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train,y_train) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.tree</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>DecisionTreeClassifier</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>for</code> : mot-clé de contrôle/syntaxe Python; <code>depth</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>in</code> : mot-clé de contrôle/syntaxe Python; <code>[</code> : ouvre liste/sélection; <code>1</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>3</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>None</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>]</code> : ferme liste/sélection; <code>:</code> : introduit bloc ou paire clé-valeur.</li><li><strong>Ligne 3 — jetons :</strong> <code>model</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>DecisionTreeClassifier</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>max_depth</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>depth</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>random_state</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>0</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>.</code> : accède à une propriété/fonction; <code>fit</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>X_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>y_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>depth</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>model.score</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>X_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>y_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>,</code> : sépare arguments/éléments; <code>model.score</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>X_val</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>y_val</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Comparer train et validation, préserver un vrai test et appliquer régularisation/plus de données/simplicité selon diagnostic, pas au hasard.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Overfitting &amp; Underfitting : Overfitting: the model memorizes the training data and fails on new data. Underfitting: the model is too simple to capture the pattern. The goal is generalization, performing well on unseen data. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Fit polynomials of degree 1, 3 and 15 to noisy data and compare test errors.</p>
+    </article><article class="lesson-concept" id="concept-5">
+      <div class="lesson-kicker">Concept 05 / 08 · niveau débutant</div>
+      <h2>Evaluation Metrics</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>TP=vrais positifs trouvés, FP=fausses alertes, FN=positifs ratés, TN=vrais négatifs. Précision=TP÷(TP+FP); rappel=TP÷(TP+FN); 0,40=40 %. La matrice de confusion range ces comptes.</li><li><strong>accuracy</strong> : part des prédictions correctes.</li><li><strong>precision</strong> : part des positifs prédits qui sont corrects.</li><li><strong>recall</strong> : part des positifs réels qui ont été retrouvés.</li><li><strong>F1</strong> : terme technique : F1; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>confusion matrix</strong> : terme technique : confusion matrix; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>ROC-AUC</strong> : terme technique : ROC-AUC; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Les métriques sont des instruments différents: un thermomètre et une balance répondent à des questions distinctes; choisir selon le risque d’erreur.</p>
+      <h3>2. Définition précise</h3><p>Numbers that tell you how good a model is. Accuracy can be misleading on imbalanced data, so you also need precision, recall, F1-score and ROC-AUC. Choosing the right metric depends on the business goal.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>accuracy</span><span>precision</span><span>recall</span><span>F1</span><span>confusion matrix</span><span>ROC-AUC</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : evaluation metrics doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « accuracy » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Sur 100 cas dont 10 positifs: TP=8, FP=12, FN=2, TN=78. Précision=8/20=0,40; rappel=8/10=0,80; accuracy=86%, pourtant trompeuse.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> TP=vrais positifs trouvés, FP=fausses alertes, FN=positifs ratés, TN=vrais négatifs. Précision=TP÷(TP+FP); rappel=TP÷(TP+FN); 0,40=40 %. La matrice de confusion range ces comptes.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>tp, fp, fn = 8, 12, 2
+precision = tp/(tp+fp)
+recall = tp/(tp+fn)
+print(precision, recall)  # 0.4, 0.8</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : calculer la partie droite « 8, 12, 2 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « tp, fp, fn ». </li><li>Ligne 2 : calculer la partie droite « tp/(tp+fp) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « precision ». </li><li>Ligne 3 : calculer la partie droite « tp/(tp+fn) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « recall ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>tp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>fp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>fn</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>8</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>12</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>2</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 2 — jetons :</strong> <code>precision</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>tp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>/</code> : divise; <code>(</code> : ouvre appel/groupe; <code>tp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>fp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>recall</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>tp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>/</code> : divise; <code>(</code> : ouvre appel/groupe; <code>tp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>fn</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>precision</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>recall</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># 0.4, 0.8</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Toujours examiner matrice de confusion, seuil et répartition des classes; ROC-AUC peut sembler bonne malgré un faible rappel à seuil choisi.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Evaluation Metrics : Numbers that tell you how good a model is. Accuracy can be misleading on imbalanced data, so you also need precision, recall, F1-score and ROC-AUC. Choosing the right metric depends on the business goal. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Build a confusion matrix for a classifier and compute precision and recall from it.</p>
+    </article><article class="lesson-concept" id="concept-6">
+      <div class="lesson-kicker">Concept 06 / 08 · niveau intermédiaire</div>
+      <h2>Decision Trees &amp; Ensembles</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>random forest</strong> : terme technique : random forest; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>gradient boosting</strong> : terme technique : gradient boosting; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>XGBoost</strong> : terme technique : XGBoost; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>LightGBM</strong> : terme technique : LightGBM; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>bagging</strong> : terme technique : bagging; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un arbre pose des questions oui/non; une forêt consulte plusieurs arbres, un boosting corrige successivement les erreurs précédentes.</p>
+      <h3>2. Définition précise</h3><p>Decision trees split data with simple if/else rules. Combining many trees (Random Forest, Gradient Boosting like XGBoost) gives some of the most powerful models for tabular data.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>random forest</span><span>gradient boosting</span><span>XGBoost</span><span>LightGBM</span><span>bagging</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : decision trees &amp; ensembles doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « random forest » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Si 100 arbres votent, 65 pour A et 35 pour B, la forêt prédit A. En boosting, un nouveau petit arbre apprend à corriger les résidus du précédent.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Si 100 arbres votent, 65 pour A et 35 pour B, la forêt prédit A. En boosting, un nouveau petit arbre apprend à corriger les résidus du précédent. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from sklearn.ensemble import RandomForestClassifier
+model = RandomForestClassifier(n_estimators=200, max_depth=6, random_state=0)
+model.fit(X_train, y_train)
+print(model.score(X_val, y_val))</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : calculer la partie droite « RandomForestClassifier(n_estimators=200, max_depth=6, random_state=0) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model ». </li><li>Ligne 3 : cette instruction exécute les noms et opérateurs indiqués; les noms entre parenthèses sont les arguments, les virgules les séparent, et le résultat sert à l’étape suivante.</li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.ensemble</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>RandomForestClassifier</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>model</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>RandomForestClassifier</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>n_estimators</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>200</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>max_depth</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>6</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>random_state</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>0</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>model.fit</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>X_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>y_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>model.score</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>X_val</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>y_val</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Arbre profond peut mémoriser; ensembles moins interprétables et coûteux. Séparer validation, contrôler fuite et traiter les classes déséquilibrées.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Decision Trees &amp; Ensembles : Decision trees split data with simple if/else rules. Combining many trees (Random Forest, Gradient Boosting like XGBoost) gives some of the most powerful models for tabular data. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Compare a single tree, a random forest and XGBoost on the same tabular dataset.</p>
+    </article><article class="lesson-concept" id="concept-7">
+      <div class="lesson-kicker">Concept 07 / 08 · niveau intermédiaire</div>
+      <h2>Hyperparameter Tuning</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>grid search</strong> : terme technique : grid search; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>random search</strong> : terme technique : random search; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>Bayesian optimization</strong> : terme technique : Bayesian optimization; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>Optuna</strong> : terme technique : Optuna; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Les hyperparamètres sont les réglages de l’expérience choisis avant l’apprentissage; les poids du modèle sont, eux, appris pendant cet apprentissage.</p>
+      <h3>2. Définition précise</h3><p>Hyperparameters are settings chosen before training (learning rate, tree depth…). Tuning searches for the combination that gives the best validation performance.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>grid search</span><span>random search</span><span>Bayesian optimization</span><span>Optuna</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : hyperparameter tuning doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « grid search » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Tester profondeurs 3, 6, 9 donne des scores validation 0,78, 0,84, 0,81: choisir 6, puis mesurer une seule fois sur le test indépendant.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Tester profondeurs 3, 6, 9 donne des scores validation 0,78, 0,84, 0,81: choisir 6, puis mesurer une seule fois sur le test indépendant. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from sklearn.model_selection import GridSearchCV
+from sklearn.ensemble import RandomForestClassifier
+search = GridSearchCV(RandomForestClassifier(), {&quot;max_depth&quot;:[3,6,9]}, cv=5)
+search.fit(X_train,y_train)
+print(search.best_params_, search.best_score_)</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : from choisit le module, import charge le nom demandé. </li><li>Ligne 3 : calculer la partie droite « GridSearchCV(RandomForestClassifier(), {&quot;max_depth&quot;:[3,6,9]}, cv=5) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « search ». </li><li>Ligne 4 : cette instruction exécute les noms et opérateurs indiqués; les noms entre parenthèses sont les arguments, les virgules les séparent, et le résultat sert à l’étape suivante.</li><li>Ligne 5 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.model_selection</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>GridSearchCV</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.ensemble</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>RandomForestClassifier</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 3 — jetons :</strong> <code>search</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>GridSearchCV</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>RandomForestClassifier</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>,</code> : sépare arguments/éléments; <code>{</code> : ouvre dictionnaire/ensemble; <code>&quot;max_depth&quot;</code> : texte littéral/argument; <code>:</code> : introduit bloc ou paire clé-valeur; <code>[</code> : ouvre liste/sélection; <code>3</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>6</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>9</code> : nombre littéral, valeur fournie; <code>]</code> : ferme liste/sélection; <code>}</code> : ferme dictionnaire/ensemble; <code>,</code> : sépare arguments/éléments; <code>cv</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>5</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>search.fit</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>X_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>y_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 5 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>search.best_params_</code> : symbole de syntaxe; <code>,</code> : sépare arguments/éléments; <code>search.best_score_</code> : symbole de syntaxe; <code>)</code> : ferme appel/groupe.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Recherche gigantesque sur la même validation surajuste la validation. Fixer budget, graine, métrique et conserver le test à l’écart.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Hyperparameter Tuning : Hyperparameters are settings chosen before training (learning rate, tree depth…). Tuning searches for the combination that gives the best validation performance. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Use GridSearchCV in scikit-learn to tune a random forest.</p>
+    </article><article class="lesson-concept" id="concept-8">
+      <div class="lesson-kicker">Concept 08 / 08 · niveau débutant</div>
+      <h2>scikit-learn</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>fit</strong> : terme technique : fit; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>predict</strong> : terme technique : predict; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>Pipeline</strong> : terme technique : Pipeline; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>preprocessing</strong> : terme technique : preprocessing; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>scikit-learn offre des appareils avec une interface commune: préparer, entraîner, prédire et mesurer deviennent des étapes raccordables.</p>
+      <h3>2. Définition précise</h3><p>The standard Python library for classical ML. It offers a consistent interface (fit / predict) for dozens of algorithms, plus preprocessing, pipelines and evaluation tools.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>fit</span><span>predict</span><span>Pipeline</span><span>preprocessing</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : scikit-learn doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « fit » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>StandardScaler puis LogisticRegression dans Pipeline: fit(X_train,y_train), predict(X_test). La moyenne/écart-type de normalisation sont appris sur train.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : StandardScaler puis LogisticRegression dans Pipeline: fit(X_train,y_train), predict(X_test). La moyenne/écart-type de normalisation sont appris sur train. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+model=make_pipeline(StandardScaler(), LogisticRegression())
+model.fit(X_train,y_train); y_pred=model.predict(X_test)</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : from choisit le module, import charge le nom demandé. </li><li>Ligne 2 : from choisit le module, import charge le nom demandé. </li><li>Ligne 3 : from choisit le module, import charge le nom demandé. </li><li>Ligne 4 : calculer la partie droite « make_pipeline(StandardScaler(), LogisticRegression()) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model ». </li><li>Ligne 5 : calculer la partie droite « model.predict(X_test) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « model.fit(X_train,y_train); y_pred ». </li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.pipeline</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>make_pipeline</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.preprocessing</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>StandardScaler</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 3 — jetons :</strong> <code>from</code> : mot-clé de contrôle/syntaxe Python; <code>sklearn.linear_model</code> : symbole de syntaxe; <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>LogisticRegression</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 4 — jetons :</strong> <code>model</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>make_pipeline</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>StandardScaler</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>,</code> : sépare arguments/éléments; <code>LogisticRegression</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 5 — jetons :</strong> <code>model.fit</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>X_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>y_train</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>;</code> : sépare instructions; <code>y_pred</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>model.predict</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>X_test</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Faire fit du prétraitement sur tout le dataset avant le split fuit de l’information. Garder les étapes dans Pipeline et vérifier compatibilité des colonnes.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">scikit-learn : The standard Python library for classical ML. It offers a consistent interface (fit / predict) for dozens of algorithms, plus preprocessing, pipelines and evaluation tools. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Build a full scikit-learn Pipeline: preprocessing + model + evaluation.</p>
+    </article>
+  <nav class="lesson-bottom" aria-label="Navigation entre parties"><a href="ai-engineer-roadmap.html">↩ Toutes les parties</a><a href="part-03-data.html">← Partie précédente</a><a href="part-05-dl.html">Partie suivante →</a></nav></main></div>
+<script>
+(()=>{
+ const panel=document.querySelector('.lesson-index'), list=panel?.querySelector('ol'), links=[...document.querySelectorAll('.lesson-index ol a')];
+ const concepts=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+ const filter=panel?.querySelector('input[type="search"]'), empty=panel?.querySelector('.toc-empty'), progress=document.querySelector('.reading-progress span');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function activate(id){links.forEach(a=>{const on=a.hash==='#'+id;if(on){a.setAttribute('aria-current','location');a.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced.matches?'auto':'smooth'})}else a.removeAttribute('aria-current')})}
+ links.forEach(a=>a.addEventListener('click',()=>{const id=decodeURIComponent(a.hash.slice(1));activate(id);if(innerWidth<900&&panel.open)panel.open=false}));
+ if(filter)filter.addEventListener('input',()=>{const q=filter.value.trim().toLocaleLowerCase('fr');let shown=0;for(const li of list.children){const match=li.textContent.toLocaleLowerCase('fr').includes(q);li.hidden=!match;if(match)shown++}empty?.classList.toggle('is-visible',shown===0)});
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);if(visible.length)activate(visible[0].target.id)},{rootMargin:'-12% 0px -72% 0px',threshold:0});concepts.forEach(c=>observer.observe(c))}
+ let ticking=false;function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;const pct=max>0?Math.min(100,scrollY/max*100):0;progress.style.width=pct+'%';document.querySelector('.reading-progress').setAttribute('aria-valuenow',Math.round(pct));ticking=false}addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(updateProgress);ticking=true}},{passive:true});addEventListener('resize',updateProgress);updateProgress();
+ if(location.hash&&concepts.some(c=>c.id===decodeURIComponent(location.hash.slice(1))))activate(decodeURIComponent(location.hash.slice(1)));
+})();
+</script>
+<script src="./pwa.js" defer></script>
+</body></html>

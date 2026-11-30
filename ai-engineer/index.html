@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feuille de route — ingénierie IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d14;
+    --side: #07080d;
+    --card: #11141c;
+    --raised: #1a1e28;
+    --hover: #12151d;
+    --line: rgba(238, 240, 245, .08);
+    --line-strong: rgba(238, 240, 245, .14);
+    --text: #eef0f5;
+    --text-2: #a3a9b8;
+    --muted: #7a8296;
+    --accent: #e8a33d;
+    --accent-ink: #f2c078;
+    --tick-off: #232732;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  body.light {
+    --bg: #f5f7fa;
+    --side: #eef1f6;
+    --card: #ffffff;
+    --raised: #eceff4;
+    --hover: #e9edf3;
+    --line: rgba(17, 24, 39, .08);
+    --line-strong: rgba(17, 24, 39, .14);
+    --text: #111827;
+    --text-2: #4b5565;
+    --muted: #6b7487;
+    --accent: #c47a12;
+    --accent-ink: #8a5200;
+    --tick-off: #dde2ea;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; }
+  svg { display: block; flex: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 16px 16px;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    min-height: 32px;
+  }
+  .brand .mark { color: var(--text-2); }
+  .wordmark {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search svg {
+    position: absolute;
+    left: 10px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    transition: border-color .16s var(--ease), background-color .16s var(--ease);
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:hover { border-color: var(--line-strong); }
+  .search input:focus { outline: none; border-color: var(--line-strong); background: var(--raised); }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .nav-block {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .nav-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    text-align: left;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .nav-num {
+    width: 18px;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-name {
+    flex: 1;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-count {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-item.active .nav-num,
+  .nav-item.active .nav-count { color: var(--text-2); }
+
+  .side-foot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); color: var(--text-2); border-color: var(--line-strong); }
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .text-btn:hover { background: var(--hover); color: var(--text); }
+
+  /* ---------- Main ---------- */
+  .main {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 40px 72px;
+  }
+
+  .overview {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .overview-copy { max-width: 560px; }
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.015em;
+    margin-bottom: 12px;
+  }
+  .lede {
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+
+  .overview-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    padding-top: 2px;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-figure {
+    color: var(--accent-ink);
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+  .count-total {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .count-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .ticks {
+    display: flex;
+    gap: 14px;
+    margin-top: 16px;
+    max-width: 100%;
+  }
+  .tick-group {
+    display: flex;
+    gap: 2px;
+  }
+  .tick {
+    width: 4px;
+    height: 28px;
+    border-radius: 1px;
+    background: var(--tick-off);
+    transition: background-color .16s var(--ease);
+  }
+  .tick.on { background: var(--accent); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .seg {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .seg:hover { color: var(--text); }
+  .seg.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity .16s var(--ease);
+  }
+  .primary-btn:hover { opacity: .88; }
+  .primary-btn:active { opacity: .82; }
+
+  /* ---------- Sections ---------- */
+  .section + .section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-head h2 {
+    flex: 1;
+  
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .section-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .section.complete .section-meta { color: var(--accent-ink); }
+  .section-desc {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+    margin: 6px 0 16px;
+    max-width: 72ch;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---------- Concept rows ---------- */
+  .concept {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    overflow: hidden;
+    transition: border-color .16s var(--ease);
+  }
+  .concept:hover { border-color: var(--line-strong); }
+  .concept-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .check-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity .16s var(--ease);
+  }
+  .concept.done .check-slot { opacity: 1; }
+  .concept-title {
+    flex: 1;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color .16s var(--ease);
+  }
+  .concept.done .concept-title { color: var(--text-2); }
+  .concept-level {
+    flex: none;
+    width: 84px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chev {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--muted);
+    transition: transform .18s var(--ease), color .16s var(--ease);
+  }
+  .concept-head:hover .chev { color: var(--text-2); }
+  .concept-head:focus-visible { outline-offset: -2px; border-radius: 8px; }
+  .concept.open .chev { transform: rotate(180deg); }
+
+  .concept-body {
+    display: none;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .concept.open .concept-body {
+    display: block;
+    animation: rise .2s var(--ease);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .concept-desc {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+    max-width: 76ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--raised);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--text-2);
+  }
+  .practice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+  .practice-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .practice p {
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+  .learn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .learn input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .learn input:hover { border-color: var(--text-2); }
+  .learn input::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-left: 1.5px solid var(--bg);
+    border-bottom: 1.5px solid var(--bg);
+    transform: rotate(-45deg) translate(0, -1px);
+    opacity: 0;
+  }
+  .learn input:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .learn input:checked::after { opacity: 1; }
+
+  .empty {
+    padding: 64px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 5, 10, .68);
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    animation: rise .22s var(--ease);
+  }
+  .modal:focus,
+  .modal:focus-visible { outline: none; }
+  .modal-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .modal h3 {
+    margin: 8px 0 12px;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+  .modal-prompt {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .modal .answer { display: none; margin-top: 16px; }
+  .modal .answer.show { display: block; animation: rise .2s var(--ease); }
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .ghost-btn:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+  .modal-actions .spacer { flex: 1; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1360px) {
+    .overview { flex-direction: column; align-items: stretch; gap: 24px; }
+    .overview-progress { align-items: flex-start; }
+  }
+  @media (max-width: 960px) {
+    .shell { display: block; }
+    .sidebar {
+      position: static;
+      height: auto;
+      gap: 14px;
+      padding: 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-block { flex: none; }
+    .nav-label { display: none; }
+    .nav {
+      flex-direction: row;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px 2px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-item {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .nav-num, .nav-count { display: none; }
+    .nav-name { font-size: 12.5px; }
+    .side-foot { padding-top: 10px; }
+    .main { padding: 24px 16px 56px; }
+    h1 { font-size: 26px; }
+    .lede { font-size: 14px; line-height: 22px; }
+    .count-figure { font-size: 34px; }
+    .toolbar { margin-bottom: 24px; }
+    .segmented { max-width: 100%; overflow-x: auto; }
+    .concept-level { display: none; }
+  }
+  @media (max-width: 540px) {
+    .ticks { gap: 4px; }
+    .tick-group { gap: 1px; }
+    .tick { width: 3px; height: 18px; }
+    .concept-head { padding: 12px; gap: 8px; }
+    .concept-body { padding: 14px 12px; }
+    .toolbar-actions { width: 100%; justify-content: flex-end; }
+    .modal { padding: 20px; }
+    .modal-actions .spacer { display: none; }
+    #fcNext { margin-left: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+  .guide-link { color: inherit; text-decoration: none; } .guide-link:hover { color: var(--accent-ink); }
+
+/* PWA / iOS safe-area compatibility */
+html { min-height: 100%; min-height: 100dvh; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: rgba(232,163,61,.18); }
+.modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+.lesson-index { max-height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); scroll-padding-bottom: env(safe-area-inset-bottom); }
+.toc-backtop { padding-bottom: max(1px, env(safe-area-inset-bottom)); }
+.reading-progress { top: env(safe-area-inset-top); z-index: 900; }
+.pwa-install-hint { position:fixed; z-index:1100; left:max(14px,env(safe-area-inset-left)); right:max(14px,env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; max-width:520px; margin-inline:auto; padding:13px 14px; color:#eef0f5; background:#11141c; border:1px solid rgba(232,163,61,.45); border-radius:12px; box-shadow:0 12px 36px rgba(0,0,0,.38); font:13px/1.45 system-ui,-apple-system,sans-serif; }
+.pwa-install-hint[hidden] { display:none; }
+.pwa-install-hint button { flex:none; padding:7px 10px; border:1px solid rgba(232,163,61,.5); border-radius:7px; color:#f2c078; background:#1a1e28; font:inherit; cursor:pointer; }
+.pwa-install-hint .pwa-dismiss { padding:4px 7px; border:0; color:#a3a9b8; background:transparent; font-size:20px; }
+
+.wrap { padding-top: max(22px, env(safe-area-inset-top)); padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+/* Keep content and controls inside iOS safe areas when viewport-fit=cover is active. */
+
+.modal-bg { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.lesson-top { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b0d14">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Engineer Roadmap">
+</head>
+<body>
+<aside class="pwa-install-hint" id="pwa-install-hint" hidden role="region" aria-label="Installation de l’application"><span class="pwa-hint-text"></span><button class="pwa-install-button" type="button" hidden>Installer</button><button class="pwa-dismiss" type="button" aria-label="Fermer" title="Fermer">×</button></aside>
+
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="mark" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M2.5 13h3.5l3-8h6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="2.5" cy="13" r="1.6" fill="currentColor"/>
+        <circle cx="9" cy="5" r="1.6" fill="currentColor"/>
+        <circle cx="15.5" cy="5" r="1.6" fill="currentColor"/>
+      </svg>
+      <span class="wordmark">AI Software Engineer Roadmap</span>
+    </div>
+
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>
+      </svg>
+      <input type="search" id="search" placeholder="Search concepts" aria-label="Search concepts">
+    </div>
+
+    <div class="nav-block">
+      <p class="nav-label">Sections</p>
+      <nav class="nav" id="nav" aria-label="Sections"></nav>
+    </div>
+
+    <div class="side-foot">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <button class="text-btn" id="resetBtn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 3v3.5h3.5"/>
+        </svg>
+        Reset progress
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="overview">
+      <div class="overview-copy">
+        <h1>Ingénierie IA : 62 concepts</h1>
+        <p class="lede">Dix domaines, des fondements mathématiques au déploiement. Chaque concept est relié à un guide approfondi en français.</p>
+      </div>
+      <div class="overview-progress">
+        <div class="count">
+          <span class="count-figure" id="doneCount">0</span>
+          <span class="count-total" id="countTotal">/ 62</span>
+        </div>
+        <div class="count-label" id="countLabel">concepts learned</div>
+        <div class="ticks" id="ticks" role="img" aria-label="0 of 62 concepts learned"></div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="segmented" id="level" role="group" aria-label="Filter by level">
+        <button class="seg active" data-level="0">All levels</button>
+        <button class="seg" data-level="1">Beginner</button>
+        <button class="seg" data-level="2">Intermediate</button>
+        <button class="seg" data-level="3">Advanced</button>
+      </div>
+      <div class="toolbar-actions">
+        <button class="text-btn" id="expandAll">Expand all</button>
+        <button class="text-btn" id="collapseAll">Collapse all</button>
+        <button class="primary-btn" id="flashBtn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2 2 5l6 3 6-3-6-3Z"/><path d="m2 8 6 3 6-3"/><path d="m2 11 6 3 6-3"/>
+          </svg>
+          Flashcards
+        </button>
+      </div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>Sections build on each other. Progress is saved in this browser.</footer>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="fcTitle" tabindex="-1">
+    <div class="modal-meta" id="fcCat"></div>
+    <h3 id="fcTitle"></h3>
+    <p class="modal-prompt">Can you explain this concept in your own words?</p>
+    <div class="answer" id="fcAnswer"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="fcShow">Show explanation</button>
+      <button class="ghost-btn" id="fcKnow">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m3 8.5 3.2 3L13 4.5"/>
+        </svg>
+        I know this
+      </button>
+      <span class="spacer"></span>
+      <button class="text-btn" id="fcClose">Close</button>
+      <button class="primary-btn" id="fcNext">
+        Next
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h10"/><path d="m9 4 4 4-4 4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LEVELS = {1: "Beginner", 2: "Intermediate", 3: "Advanced"};
+const NAV_NAMES = {
+  math: "Mathematics",
+  prog: "Programming & CS",
+  data: "Data Engineering",
+  ml: "Classical ML",
+  dl: "Deep Learning",
+  nlp: "NLP & LLMs",
+  genai: "Generative AI",
+  mlops: "MLOps & Deployment",
+  se: "Software Engineering",
+  ethics: "Responsible AI"
+};
+
+const DATA = [
+  { id: "math", name: "Mathematics Foundations", desc: "The language in which machine learning is written", items: [
+    { t: "Linear Algebra", l: 1, d: "The study of vectors, matrices and the operations on them. In AI, all data (images, text, audio) is represented as vectors and matrices (tensors), and a neural network is essentially a chain of matrix multiplications.", k: ["vectors", "matrices", "dot product", "eigenvalues", "tensors"], p: "Implement matrix multiplication by hand in Python, then compare with NumPy." },
+    { t: "Calculus & Gradients", l: 1, d: "Derivatives measure how a function changes when its inputs change. Training a model means computing the gradient of the error with respect to each parameter, then nudging the parameters to reduce the error.", k: ["derivative", "partial derivative", "chain rule", "gradient"], p: "Compute the derivative of f(x) = x² by hand and verify it numerically." },
+    { t: "Probability", l: 1, d: "The mathematics of uncertainty. Models output probabilities (e.g. '92% cat'), and concepts like conditional probability and Bayes' theorem underpin how models reason about data.", k: ["random variable", "distribution", "Bayes' theorem", "expectation"], p: "Simulate 10,000 dice rolls and plot the distribution of sums of two dice." },
+    { t: "Statistics", l: 1, d: "Tools to summarize data and draw conclusions from it: mean, variance, correlation, hypothesis testing. Essential for understanding datasets and knowing if a model's improvement is real or just noise.", k: ["mean", "variance", "correlation", "p-value", "confidence interval"], p: "Take a public dataset and compute summary statistics for each column." },
+    { t: "Optimization", l: 2, d: "Finding the parameters that minimize a function (the loss). Gradient descent and its variants (SGD, Adam) are the engines that make learning possible.", k: ["gradient descent", "learning rate", "convex", "local minimum", "Adam"], p: "Code gradient descent from scratch to find the minimum of f(x) = (x-3)²." }
+  ]},
+  { id: "prog", name: "Programming & Computer Science", desc: "You are an engineer first: solid coding skills are non-negotiable", items: [
+    { t: "Python", l: 1, d: "The dominant language of AI. It is simple to read, and has the richest ecosystem of ML libraries. You should be comfortable with functions, classes, comprehensions, generators, type hints and virtual environments.", k: ["functions", "classes", "type hints", "venv", "pip"], p: "Write a small command-line tool (e.g. a to-do manager) in clean Python." },
+    { t: "Data Structures & Algorithms", l: 1, d: "Ways to organize data (lists, hash maps, trees, graphs) and procedures to process it efficiently (sorting, searching). They are critical for writing fast code and for passing technical interviews.", k: ["arrays", "hash maps", "trees", "graphs", "Big-O"], p: "Solve 2–3 easy problems per week on a coding practice site." },
+    { t: "NumPy & Pandas", l: 1, d: "NumPy provides fast n-dimensional arrays and vectorized math; Pandas provides DataFrames for loading, cleaning and analyzing tabular data. They are the daily tools of any ML practitioner.", k: ["ndarray", "vectorization", "broadcasting", "DataFrame", "groupby"], p: "Load a CSV with Pandas, clean missing values, and compute grouped statistics." },
+    { t: "Git & Version Control", l: 1, d: "Git tracks every change to your code and lets teams collaborate without overwriting each other's work. Branches, commits, pull requests and code review are the basis of professional teamwork.", k: ["commit", "branch", "merge", "pull request", "GitHub"], p: "Put a project on GitHub and practice the branch → pull request → merge flow." },
+    { t: "SQL & Databases", l: 1, d: "Most real-world data lives in databases. SQL lets you query, join and aggregate it. You should also know the difference between relational (PostgreSQL) and NoSQL (MongoDB, Redis) databases.", k: ["SELECT", "JOIN", "GROUP BY", "index", "PostgreSQL"], p: "Install SQLite and write queries with joins and aggregations on sample data." },
+    { t: "APIs & Web Basics", l: 1, d: "An API lets programs talk to each other. AI models are usually served through HTTP APIs (REST), exchanging JSON. Understanding requests, responses, status codes and authentication is essential.", k: ["HTTP", "REST", "JSON", "FastAPI", "authentication"], p: "Build a tiny API with FastAPI that returns a prediction from a dummy function." },
+    { t: "Linux & Command Line", l: 1, d: "Servers and GPUs for AI run almost exclusively on Linux. You need to navigate files, manage processes, use SSH and write simple shell scripts.", k: ["bash", "ssh", "processes", "permissions", "shell scripts"], p: "Do your daily file operations from the terminal for one week." }
+  ]},
+  { id: "data", name: "Data Engineering for ML", desc: "A model is only as good as the data it learns from", items: [
+    { t: "Data Collection & Cleaning", l: 1, d: "Gathering raw data and fixing its problems: missing values, duplicates, wrong formats, outliers. This often takes most of the time in a real ML project.", k: ["missing values", "outliers", "deduplication", "normalization"], p: "Take a messy public dataset and document every cleaning step you apply." },
+    { t: "Exploratory Data Analysis (EDA)", l: 1, d: "Exploring a dataset with statistics and visualizations before modeling, to understand distributions, relationships and anomalies. It prevents nasty surprises later.", k: ["histogram", "scatter plot", "correlation matrix", "Matplotlib", "Seaborn"], p: "Produce 5 insightful charts from one dataset and write a conclusion for each." },
+    { t: "Feature Engineering", l: 2, d: "Transforming raw data into inputs that help a model learn: scaling numbers, encoding categories, creating new variables (e.g. 'day of week' from a date). Good features often beat fancy models.", k: ["scaling", "one-hot encoding", "embeddings", "feature selection"], p: "Improve a baseline model's score only by creating better features." },
+    { t: "Train / Validation / Test Split", l: 1, d: "Splitting data into three parts: one to train the model, one to tune it, and one untouched set to honestly estimate final performance. Mixing them up causes 'data leakage' and falsely optimistic results.", k: ["hold-out", "cross-validation", "data leakage", "stratification"], p: "Run k-fold cross-validation with scikit-learn and compare with a single split." },
+    { t: "Data Pipelines", l: 2, d: "Automated sequences that extract, transform and load (ETL) data reliably and repeatedly. In production, data arrives continuously, so manual notebooks are not enough.", k: ["ETL", "Airflow", "batch vs streaming", "data validation"], p: "Write a script that downloads, cleans and stores data, runnable with one command." }
+  ]},
+  { id: "ml", name: "Classical Machine Learning", desc: "The fundamentals of learning from data, still used everywhere", items: [
+    { t: "Supervised Learning", l: 1, d: "Learning from labeled examples (input → correct output). Two main tasks: regression (predict a number, e.g. a price) and classification (predict a category, e.g. spam or not).", k: ["labels", "regression", "classification", "linear regression", "logistic regression"], p: "Train a logistic regression classifier on the Iris dataset." },
+    { t: "Unsupervised Learning", l: 1, d: "Finding structure in data without labels: grouping similar items (clustering) or compressing data while preserving information (dimensionality reduction).", k: ["k-means", "clustering", "PCA", "anomaly detection"], p: "Cluster customers with k-means and visualize the groups using PCA." },
+    { t: "Loss Functions", l: 1, d: "A loss function measures how wrong the model's predictions are. Training means minimizing it. Mean squared error is common for regression, cross-entropy for classification.", k: ["MSE", "cross-entropy", "objective", "cost function"], p: "Compute MSE and cross-entropy by hand for a few predictions." },
+    { t: "Overfitting & Underfitting", l: 1, d: "Overfitting: the model memorizes the training data and fails on new data. Underfitting: the model is too simple to capture the pattern. The goal is generalization, performing well on unseen data.", k: ["generalization", "bias-variance tradeoff", "regularization", "early stopping"], p: "Fit polynomials of degree 1, 3 and 15 to noisy data and compare test errors." },
+    { t: "Evaluation Metrics", l: 1, d: "Numbers that tell you how good a model is. Accuracy can be misleading on imbalanced data, so you also need precision, recall, F1-score and ROC-AUC. Choosing the right metric depends on the business goal.", k: ["accuracy", "precision", "recall", "F1", "confusion matrix", "ROC-AUC"], p: "Build a confusion matrix for a classifier and compute precision and recall from it." },
+    { t: "Decision Trees & Ensembles", l: 2, d: "Decision trees split data with simple if/else rules. Combining many trees (Random Forest, Gradient Boosting like XGBoost) gives some of the most powerful models for tabular data.", k: ["random forest", "gradient boosting", "XGBoost", "LightGBM", "bagging"], p: "Compare a single tree, a random forest and XGBoost on the same tabular dataset." },
+    { t: "Hyperparameter Tuning", l: 2, d: "Hyperparameters are settings chosen before training (learning rate, tree depth…). Tuning searches for the combination that gives the best validation performance.", k: ["grid search", "random search", "Bayesian optimization", "Optuna"], p: "Use GridSearchCV in scikit-learn to tune a random forest." },
+    { t: "scikit-learn", l: 1, d: "The standard Python library for classical ML. It offers a consistent interface (fit / predict) for dozens of algorithms, plus preprocessing, pipelines and evaluation tools.", k: ["fit", "predict", "Pipeline", "preprocessing"], p: "Build a full scikit-learn Pipeline: preprocessing + model + evaluation." }
+  ]},
+  { id: "dl", name: "Deep Learning", desc: "Neural networks, the technology behind modern AI", items: [
+    { t: "Neural Networks", l: 2, d: "Models made of layers of simple units ('neurons'). Each neuron computes a weighted sum of its inputs and applies a non-linear activation function. Stacking layers lets the network learn very complex patterns.", k: ["neuron", "weights", "bias", "layers", "activation (ReLU, sigmoid)"], p: "Build a 2-layer network from scratch in NumPy to solve XOR." },
+    { t: "Backpropagation", l: 2, d: "The algorithm that trains neural networks. It uses the chain rule to compute how much each weight contributed to the error, propagating gradients backward from the output to the input.", k: ["chain rule", "gradients", "forward pass", "backward pass", "autograd"], p: "Derive the backprop equations for a tiny network on paper." },
+    { t: "PyTorch (or TensorFlow)", l: 2, d: "Deep learning frameworks that provide tensors on GPU, automatic differentiation and ready-made layers. PyTorch is the most widely used in research and increasingly in industry.", k: ["tensor", "autograd", "nn.Module", "optimizer", "DataLoader"], p: "Train a digit classifier on MNIST in PyTorch with a full training loop." },
+    { t: "Training Techniques", l: 2, d: "Practical tricks that make deep networks train well: mini-batches, learning-rate schedules, dropout, batch/layer normalization, weight initialization and data augmentation.", k: ["batch size", "epochs", "dropout", "normalization", "learning rate schedule"], p: "Add dropout and a learning-rate scheduler to a model and observe the effect." },
+    { t: "Convolutional Neural Networks (CNN)", l: 2, d: "Networks specialized for images. Convolution filters slide across the image to detect local patterns (edges, textures, shapes), building up from simple to complex features.", k: ["convolution", "pooling", "filters", "ResNet", "computer vision"], p: "Train a small CNN on CIFAR-10 and visualize its mistakes." },
+    { t: "Sequence Models (RNN, LSTM)", l: 2, d: "Networks that process data step by step while keeping a memory, historically used for text and time series. Largely replaced by Transformers, but important to understand why.", k: ["RNN", "LSTM", "GRU", "vanishing gradient", "time series"], p: "Train an LSTM to predict the next character of a text." },
+    { t: "Transfer Learning", l: 2, d: "Reusing a model pre-trained on a huge dataset and adapting it to your task with little data. This is how most real-world deep learning is done today.", k: ["pre-trained model", "fine-tuning", "frozen layers", "Hugging Face"], p: "Fine-tune a pre-trained ResNet to classify your own photos." },
+    { t: "GPUs & Compute", l: 2, d: "Deep learning relies on massive parallel matrix computations, which GPUs perform far faster than CPUs. You should understand memory limits, mixed precision and how to use cloud GPUs.", k: ["CUDA", "VRAM", "mixed precision", "distributed training"], p: "Run the same training on CPU and on a free cloud GPU and compare times." }
+  ]},
+  { id: "nlp", name: "NLP, Transformers & LLMs", desc: "How machines understand and generate language", items: [
+    { t: "Tokenization", l: 2, d: "Splitting text into small units (tokens, words or sub-words) and mapping them to numbers. Models read and write tokens, and their cost and context limits are measured in tokens.", k: ["tokens", "BPE", "vocabulary", "sub-words"], p: "Use a Hugging Face tokenizer to see how sentences are split." },
+    { t: "Embeddings", l: 2, d: "Dense vectors that represent the meaning of words, sentences or images. Similar meanings give vectors that are close together, which enables semantic search and recommendation.", k: ["vector", "cosine similarity", "semantic search", "word2vec"], p: "Compute sentence embeddings and find the most similar sentences in a list." },
+    { t: "Attention Mechanism", l: 3, d: "A mechanism that lets the model weigh how relevant every other token is when processing a given token. 'Self-attention' lets each word look at the entire sentence to understand its context.", k: ["self-attention", "query/key/value", "multi-head attention"], p: "Implement scaled dot-product attention in a few lines of PyTorch." },
+    { t: "Transformer Architecture", l: 3, d: "The architecture behind nearly all modern AI (GPT, BERT, etc.). It stacks attention and feed-forward layers, processes tokens in parallel, and scales remarkably well with data and compute.", k: ["encoder", "decoder", "positional encoding", "BERT", "GPT"], p: "Follow a tutorial to build a mini-GPT from scratch." },
+    { t: "Large Language Models (LLMs)", l: 2, d: "Huge Transformers trained on enormous text corpora to predict the next token. From this simple objective emerge abilities such as writing, summarizing, translating, coding and reasoning.", k: ["pre-training", "next-token prediction", "context window", "temperature"], p: "Call an LLM API and experiment with temperature and max tokens." },
+    { t: "Fine-tuning & PEFT", l: 3, d: "Specializing a pre-trained model on your own data. Parameter-efficient methods (LoRA, QLoRA) train only a small number of extra weights, making fine-tuning cheap and fast.", k: ["LoRA", "QLoRA", "instruction tuning", "adapters"], p: "Fine-tune a small open model with LoRA on a custom dataset." },
+    { t: "Hugging Face Ecosystem", l: 2, d: "The central hub for open models and datasets, with libraries (transformers, datasets, PEFT) that let you load and use state-of-the-art models in a few lines of code.", k: ["transformers", "datasets", "model hub", "pipeline"], p: "Use the pipeline() function for sentiment analysis and summarization." }
+  ]},
+  { id: "genai", name: "Generative AI Engineering", desc: "Building real applications on top of foundation models", items: [
+    { t: "Prompt Engineering", l: 1, d: "Designing instructions so that a model produces reliable, useful output: clear roles, context, examples (few-shot), step-by-step reasoning and structured output formats.", k: ["system prompt", "few-shot", "chain-of-thought", "structured output"], p: "Write three versions of a prompt for one task and compare the results." },
+    { t: "Retrieval-Augmented Generation (RAG)", l: 2, d: "Giving an LLM access to external knowledge: you retrieve relevant documents (via embeddings search) and insert them into the prompt. It reduces hallucinations and lets the model answer about private or recent data.", k: ["chunking", "retrieval", "reranking", "context", "grounding"], p: "Build a chatbot that answers questions about your own PDF documents." },
+    { t: "Vector Databases", l: 2, d: "Databases optimized for storing embeddings and finding the nearest ones quickly. They are the memory layer of RAG systems.", k: ["FAISS", "pgvector", "Chroma", "approximate nearest neighbors"], p: "Index 1,000 text chunks in FAISS or Chroma and query them." },
+    { t: "AI Agents & Tool Use", l: 3, d: "Systems where an LLM can decide to call tools (search, code execution, APIs), observe the results and loop until a goal is reached. This turns a chatbot into something that can act.", k: ["function calling", "tools", "planning", "agent loop", "MCP"], p: "Build an agent that can use a calculator and a web search tool." },
+    { t: "LLM Evaluation", l: 2, d: "Measuring the quality of generative systems is hard because outputs are open-ended. You combine test sets, automatic metrics, LLM-as-judge and human review to detect regressions.", k: ["evals", "benchmarks", "LLM-as-judge", "hallucination rate"], p: "Create 20 test questions for your RAG app and score its answers." },
+    { t: "Diffusion & Multimodal Models", l: 3, d: "Diffusion models generate images, audio or video by learning to gradually remove noise. Multimodal models handle several types of data (text + image + audio) in one system.", k: ["diffusion", "latent space", "text-to-image", "vision-language models"], p: "Generate images with an open diffusion model and vary the parameters." }
+  ]},
+  { id: "mlops", name: "MLOps & Deployment", desc: "Getting models out of notebooks and into production", items: [
+    { t: "Model Serving", l: 2, d: "Exposing a model so applications can use it, usually behind an API. You must handle latency, throughput, batching and scaling under load.", k: ["inference", "latency", "batching", "FastAPI", "vLLM / TorchServe"], p: "Wrap a trained model in a FastAPI endpoint and call it from a script." },
+    { t: "Docker & Containers", l: 2, d: "Containers package your code with all its dependencies so it runs identically everywhere. It is the standard way to ship ML services.", k: ["Dockerfile", "image", "container", "Kubernetes"], p: "Write a Dockerfile for your model API and run it locally." },
+    { t: "Cloud Platforms", l: 2, d: "AWS, Google Cloud and Azure provide the storage, GPUs and managed ML services on which most AI systems run. Know the basics of at least one.", k: ["AWS", "GCP", "Azure", "object storage", "managed ML services"], p: "Deploy your containerized API on a cloud free tier." },
+    { t: "Experiment Tracking", l: 2, d: "Recording the parameters, code version, data and metrics of every training run so results are reproducible and comparable.", k: ["MLflow", "Weights & Biases", "reproducibility", "model registry"], p: "Log 5 training runs with MLflow and compare them in the UI." },
+    { t: "CI/CD for ML", l: 2, d: "Automating testing and deployment: every code change triggers tests, and validated models are deployed automatically. It makes releases safe and frequent.", k: ["GitHub Actions", "automated tests", "continuous deployment", "pipelines"], p: "Add a GitHub Action that runs your tests on every push." },
+    { t: "Monitoring & Drift", l: 3, d: "Once deployed, a model's performance can degrade because real-world data changes (data drift). Monitoring detects this so you can retrain in time.", k: ["data drift", "concept drift", "observability", "retraining", "alerts"], p: "Simulate a drifted dataset and show how model accuracy drops." },
+    { t: "Model Optimization", l: 3, d: "Making models smaller, faster and cheaper to run: quantization (lower-precision numbers), pruning, distillation (a small model learns from a big one) and caching.", k: ["quantization", "distillation", "pruning", "ONNX", "cost optimization"], p: "Quantize a model and measure the speed and accuracy trade-off." }
+  ]},
+  { id: "se", name: "Software Engineering Practices", desc: "What separates an engineer from someone who just trains models", items: [
+    { t: "Clean Code & Design", l: 1, d: "Writing code that others (and future you) can read and change: meaningful names, small functions, modular structure and sensible design patterns.", k: ["readability", "modularity", "SOLID", "refactoring", "code review"], p: "Refactor an old notebook into a clean, importable Python package." },
+    { t: "Testing", l: 2, d: "Automated tests verify that code works and keeps working. In ML you test the code (unit tests), the data (validation checks) and the model (behavior and performance tests).", k: ["pytest", "unit tests", "integration tests", "data validation"], p: "Write pytest tests for your data-cleaning functions." },
+    { t: "System Design", l: 3, d: "Architecting complete systems: how the components (data stores, model services, queues, caches) fit together to be scalable, reliable and cost-effective. A key topic in senior interviews.", k: ["scalability", "caching", "queues", "microservices", "trade-offs"], p: "Sketch the architecture of a recommendation system for a million users." },
+    { t: "Documentation & Communication", l: 1, d: "Explaining your work clearly to technical and non-technical people: READMEs, design docs, clear results. Great engineers multiply their impact through communication.", k: ["README", "design docs", "docstrings", "presentations"], p: "Write a README for a project so a stranger can run it in 5 minutes." },
+    { t: "Portfolio & Projects", l: 1, d: "Nothing proves skill like finished projects. Build end-to-end applications (data → model → deployed app), publish them, and contribute to open source.", k: ["GitHub", "end-to-end project", "open source", "Kaggle"], p: "Ship one complete AI app online and share the link." }
+  ]},
+  { id: "ethics", name: "Responsible AI", desc: "Building systems that are safe, fair and trustworthy", items: [
+    { t: "Bias & Fairness", l: 2, d: "Models learn the biases in their training data and can discriminate against groups of people. Engineers must measure and mitigate this.", k: ["dataset bias", "fairness metrics", "representativeness"], p: "Check whether a model's accuracy differs across subgroups of a dataset." },
+    { t: "Privacy & Data Protection", l: 2, d: "Handling personal data lawfully and carefully: consent, anonymization, minimal collection and compliance with regulations such as GDPR and the EU AI Act.", k: ["GDPR", "anonymization", "EU AI Act", "PII"], p: "Write a script that detects and masks emails and phone numbers in text." },
+    { t: "AI Safety & Security", l: 2, d: "Protecting AI systems from misuse and failure: prompt injection, jailbreaks, data poisoning, hallucinations. Guardrails and human oversight reduce the risks.", k: ["prompt injection", "guardrails", "hallucinations", "red teaming"], p: "Try to prompt-inject your own chatbot, then add defenses." },
+    { t: "Explainability", l: 3, d: "Techniques to understand why a model made a decision, crucial in sensitive domains like health or finance where decisions must be justified.", k: ["SHAP", "LIME", "feature importance", "interpretability"], p: "Use SHAP to explain the predictions of a gradient boosting model." }
+  ]}
+];
+
+/* ---------- State ---------- */
+const STORE_KEY = "ai-roadmap-learned-v1";
+let learned = {};
+try { learned = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { learned = {}; }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(learned)); } catch (e) {} }
+
+let activeCat = "all";
+let activeLevel = 0;
+
+const all = [];
+DATA.forEach(c => c.items.forEach((it, i) => { it.id = c.id + "-" + i; it.cat = c; all.push(it); }));
+
+const $ = id => document.getElementById(id);
+const list = $("list"), search = $("search"), nav = $("nav"), ticks = $("ticks");
+
+const ICON = {
+  check: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3L13 4.5"/></svg>',
+  chevron: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>'
+};
+
+/* ---------- Rendering ---------- */
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function bodyHTML(it) {
+  return `<p class="concept-desc">${it.d}</p>
+    <div class="tags">${it.k.map(k => `<span class="tag">${k}</span>`).join("")}</div>
+    <div class="practice"><span class="practice-label">Practice</span><p>${it.p}</p></div>`;
+}
+
+function conceptHTML(it, open) {
+  const done = !!learned[it.id];
+  return `<div class="concept ${done ? "done" : ""} ${open ? "open" : ""}" data-id="${it.id}">
+    <button class="concept-head" aria-expanded="${open}">
+      <span class="check-slot" aria-hidden="true">${ICON.check}</span>
+      <span class="concept-title">${it.t}</span>
+      <span class="concept-level">${LEVELS[it.l]}</span>
+      <span class="chev" aria-hidden="true">${ICON.chevron}</span>
+    </button>
+    <div class="concept-body">
+      ${bodyHTML(it)}
+      <label class="learn"><input type="checkbox" ${done ? "checked" : ""}><span>I've learned this</span></label>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const q = search.value.trim().toLowerCase();
+  const openIds = new Set([...document.querySelectorAll(".concept.open")].map(c => c.dataset.id));
+  let html = "";
+  DATA.forEach((c, ci) => {
+    if (activeCat !== "all" && activeCat !== c.id) return;
+    const items = c.items.filter(it =>
+      (!activeLevel || it.l === activeLevel) &&
+      (!q || (it.t + " " + it.d + " " + it.k.join(" ")).toLowerCase().includes(q)));
+    if (!items.length) return;
+    const done = c.items.filter(it => learned[it.id]).length;
+    html += `<section class="section ${done === c.items.length ? "complete" : ""}" data-cat="${c.id}">
+      <div class="section-head">
+        <span class="section-num">${pad(ci + 1)}</span>
+        <h2><a class="guide-link" href="part-${String(ci + 1).padStart(2, "0")}-${c.id}.html">${c.name} ↗</a></h2>
+        <span class="section-meta">${done}/${c.items.length} learned</span>
+      </div>
+      <p class="section-desc">${c.desc}</p>
+      <div class="list">${items.map(it => conceptHTML(it, openIds.has(it.id))).join("")}</div>
+    </section>`;
+  });
+  list.innerHTML = html || `<div class="empty">No concept matches these filters. Try another keyword or level.</div>`;
+  renderNav();
+  updateProgress();
+}
+
+function renderNav() {
+  const rows = [{ id: "all", name: "All concepts", items: all }].concat(DATA);
+  nav.innerHTML = rows.map((c, i) => {
+    const done = c.items.filter(it => learned[it.id]).length;
+    return `<button class="nav-item ${activeCat === c.id ? "active" : ""}" data-cat="${c.id}">
+      <span class="nav-num">${c.id === "all" ? "" : pad(i)}</span>
+      <span class="nav-name">${NAV_NAMES[c.id] || c.name}</span>
+      <span class="nav-count">${done}/${c.items.length}</span>
+    </button>`;
+  }).join("");
+}
+
+function renderTicks() {
+  ticks.innerHTML = DATA.map(c =>
+    `<span class="tick-group" title="${c.name}">${c.items.map(it => `<span class="tick" data-id="${it.id}"></span>`).join("")}</span>`
+  ).join("");
+}
+
+function updateProgress() {
+  const done = all.filter(it => learned[it.id]).length;
+  const total = all.length;
+  $("doneCount").textContent = done;
+  $("countTotal").textContent = "/ " + total;
+  $("countLabel").textContent = done === total ? "All concepts learned" : "concepts learned";
+  ticks.querySelectorAll(".tick").forEach(t => t.classList.toggle("on", !!learned[t.dataset.id]));
+  ticks.setAttribute("aria-label", `${done} of ${total} concepts learned`);
+}
+
+/* ---------- Events ---------- */
+list.addEventListener("click", e => {
+  const head = e.target.closest(".concept-head");
+  if (!head) return;
+  const card = head.parentElement;
+  card.classList.toggle("open");
+  head.setAttribute("aria-expanded", card.classList.contains("open"));
+});
+
+list.addEventListener("change", e => {
+  if (!e.target.matches(".learn input")) return;
+  const card = e.target.closest(".concept");
+  const id = card.dataset.id;
+  if (e.target.checked) learned[id] = true; else delete learned[id];
+  save();
+  card.classList.toggle("done", !!learned[id]);
+  const sec = card.closest(".section");
+  const cat = DATA.find(c => c.id === sec.dataset.cat);
+  const done = cat.items.filter(it => learned[it.id]).length;
+  sec.querySelector(".section-meta").textContent = `${done}/${cat.items.length} learned`;
+  sec.classList.toggle("complete", done === cat.items.length);
+  renderNav();
+  updateProgress();
+});
+
+nav.addEventListener("click", e => {
+  const b = e.target.closest(".nav-item");
+  if (!b) return;
+  activeCat = b.dataset.cat;
+  renderNav();
+  render();
+});
+
+$("level").addEventListener("click", e => {
+  const b = e.target.closest(".seg");
+  if (!b) return;
+  activeLevel = +b.dataset.level;
+  document.querySelectorAll(".seg").forEach(s => s.classList.toggle("active", s === b));
+  render();
+});
+
+search.addEventListener("input", render);
+
+$("expandAll").onclick = () => {
+  document.querySelectorAll(".concept").forEach(c => {
+    c.classList.add("open");
+    c.querySelector(".concept-head").setAttribute("aria-expanded", "true");
+  });
+};
+$("collapseAll").onclick = () => {
+  document.querySelectorAll(".concept").forEach(c => {
+    c.classList.remove("open");
+    c.querySelector(".concept-head").setAttribute("aria-expanded", "false");
+  });
+};
+$("resetBtn").onclick = () => {
+  if (confirm("Reset all progress?")) { learned = {}; save(); render(); }
+};
+$("themeBtn").onclick = () => {
+  document.body.classList.toggle("light");
+  try { localStorage.setItem("ai-roadmap-theme", document.body.classList.contains("light") ? "light" : "dark"); } catch (e) {}
+};
+try { if (localStorage.getItem("ai-roadmap-theme") === "light") document.body.classList.add("light"); } catch (e) {}
+
+/* ---------- Flashcards ---------- */
+let fcCurrent = null;
+function nextCard() {
+  const pool = all.filter(it => !learned[it.id] && it !== fcCurrent);
+  const src = pool.length ? pool : all.filter(it => it !== fcCurrent);
+  fcCurrent = src[Math.floor(Math.random() * src.length)];
+  $("fcCat").textContent = fcCurrent.cat.name + " · " + LEVELS[fcCurrent.l];
+  $("fcTitle").textContent = fcCurrent.t;
+  $("fcAnswer").innerHTML = bodyHTML(fcCurrent);
+  $("fcAnswer").classList.remove("show");
+}
+$("flashBtn").onclick = () => {
+  nextCard();
+  $("modalBg").classList.add("show");
+  $("modal").focus();
+};
+$("fcShow").onclick = () => $("fcAnswer").classList.add("show");
+$("fcNext").onclick = nextCard;
+$("fcKnow").onclick = () => {
+  learned[fcCurrent.id] = true;
+  save();
+  render();
+  nextCard();
+};
+$("fcClose").onclick = () => $("modalBg").classList.remove("show");
+$("modalBg").addEventListener("click", e => { if (e.target === $("modalBg")) $("modalBg").classList.remove("show"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("modalBg").classList.remove("show"); });
+
+/* ---------- Init ---------- */
+renderTicks();
+render();
+</script>
+<script src="./pwa.js" defer></script>
+</body>
+</html>

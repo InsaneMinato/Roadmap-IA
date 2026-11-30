@@ -1,0 +1,840 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>10 — Responsible AI | Ingénierie IA</title><style>
+  :root {
+    --bg: #0b0d14;
+    --side: #07080d;
+    --card: #11141c;
+    --raised: #1a1e28;
+    --hover: #12151d;
+    --line: rgba(238, 240, 245, .08);
+    --line-strong: rgba(238, 240, 245, .14);
+    --text: #eef0f5;
+    --text-2: #a3a9b8;
+    --muted: #7a8296;
+    --accent: #e8a33d;
+    --accent-ink: #f2c078;
+    --tick-off: #232732;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  body.light {
+    --bg: #f5f7fa;
+    --side: #eef1f6;
+    --card: #ffffff;
+    --raised: #eceff4;
+    --hover: #e9edf3;
+    --line: rgba(17, 24, 39, .08);
+    --line-strong: rgba(17, 24, 39, .14);
+    --text: #111827;
+    --text-2: #4b5565;
+    --muted: #6b7487;
+    --accent: #c47a12;
+    --accent-ink: #8a5200;
+    --tick-off: #dde2ea;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; }
+  svg { display: block; flex: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 16px 16px;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    min-height: 32px;
+  }
+  .brand .mark { color: var(--text-2); }
+  .wordmark {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search svg {
+    position: absolute;
+    left: 10px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    transition: border-color .16s var(--ease), background-color .16s var(--ease);
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:hover { border-color: var(--line-strong); }
+  .search input:focus { outline: none; border-color: var(--line-strong); background: var(--raised); }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .nav-block {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .nav-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    text-align: left;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .nav-num {
+    width: 18px;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-name {
+    flex: 1;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-count {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-item.active .nav-num,
+  .nav-item.active .nav-count { color: var(--text-2); }
+
+  .side-foot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); color: var(--text-2); border-color: var(--line-strong); }
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .text-btn:hover { background: var(--hover); color: var(--text); }
+
+  /* ---------- Main ---------- */
+  .main {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 40px 72px;
+  }
+
+  .overview {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .overview-copy { max-width: 560px; }
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.015em;
+    margin-bottom: 12px;
+  }
+  .lede {
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+
+  .overview-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    padding-top: 2px;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-figure {
+    color: var(--accent-ink);
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+  .count-total {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .count-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .ticks {
+    display: flex;
+    gap: 14px;
+    margin-top: 16px;
+    max-width: 100%;
+  }
+  .tick-group {
+    display: flex;
+    gap: 2px;
+  }
+  .tick {
+    width: 4px;
+    height: 28px;
+    border-radius: 1px;
+    background: var(--tick-off);
+    transition: background-color .16s var(--ease);
+  }
+  .tick.on { background: var(--accent); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .seg {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+  }
+  .seg:hover { color: var(--text); }
+  .seg.active {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity .16s var(--ease);
+  }
+  .primary-btn:hover { opacity: .88; }
+  .primary-btn:active { opacity: .82; }
+
+  /* ---------- Sections ---------- */
+  .section + .section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-head h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .section-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .section.complete .section-meta { color: var(--accent-ink); }
+  .section-desc {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+    margin: 6px 0 16px;
+    max-width: 72ch;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---------- Concept rows ---------- */
+  .concept {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    overflow: hidden;
+    transition: border-color .16s var(--ease);
+  }
+  .concept:hover { border-color: var(--line-strong); }
+  .concept-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .check-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity .16s var(--ease);
+  }
+  .concept.done .check-slot { opacity: 1; }
+  .concept-title {
+    flex: 1;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color .16s var(--ease);
+  }
+  .concept.done .concept-title { color: var(--text-2); }
+  .concept-level {
+    flex: none;
+    width: 84px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chev {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--muted);
+    transition: transform .18s var(--ease), color .16s var(--ease);
+  }
+  .concept-head:hover .chev { color: var(--text-2); }
+  .concept-head:focus-visible { outline-offset: -2px; border-radius: 8px; }
+  .concept.open .chev { transform: rotate(180deg); }
+
+  .concept-body {
+    display: none;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .concept.open .concept-body {
+    display: block;
+    animation: rise .2s var(--ease);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .concept-desc {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+    max-width: 76ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--raised);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--text-2);
+  }
+  .practice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+  .practice-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .practice p {
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+  .learn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .learn input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .learn input:hover { border-color: var(--text-2); }
+  .learn input::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-left: 1.5px solid var(--bg);
+    border-bottom: 1.5px solid var(--bg);
+    transform: rotate(-45deg) translate(0, -1px);
+    opacity: 0;
+  }
+  .learn input:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .learn input:checked::after { opacity: 1; }
+
+  .empty {
+    padding: 64px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 5, 10, .68);
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    animation: rise .22s var(--ease);
+  }
+  .modal:focus,
+  .modal:focus-visible { outline: none; }
+  .modal-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .modal h3 {
+    margin: 8px 0 12px;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+  .modal-prompt {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .modal .answer { display: none; margin-top: 16px; }
+  .modal .answer.show { display: block; animation: rise .2s var(--ease); }
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    transition: background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .ghost-btn:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+  .modal-actions .spacer { flex: 1; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1360px) {
+    .overview { flex-direction: column; align-items: stretch; gap: 24px; }
+    .overview-progress { align-items: flex-start; }
+  }
+  @media (max-width: 960px) {
+    .shell { display: block; }
+    .sidebar {
+      position: static;
+      height: auto;
+      gap: 14px;
+      padding: 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-block { flex: none; }
+    .nav-label { display: none; }
+    .nav {
+      flex-direction: row;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px 2px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-item {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .nav-num, .nav-count { display: none; }
+    .nav-name { font-size: 12.5px; }
+    .side-foot { padding-top: 10px; }
+    .main { padding: 24px 16px 56px; }
+    h1 { font-size: 26px; }
+    .lede { font-size: 14px; line-height: 22px; }
+    .count-figure { font-size: 34px; }
+    .toolbar { margin-bottom: 24px; }
+    .segmented { max-width: 100%; overflow-x: auto; }
+    .concept-level { display: none; }
+  }
+  @media (max-width: 540px) {
+    .ticks { gap: 4px; }
+    .tick-group { gap: 1px; }
+    .tick { width: 3px; height: 18px; }
+    .concept-head { padding: 12px; gap: 8px; }
+    .concept-body { padding: 14px 12px; }
+    .toolbar-actions { width: 100%; justify-content: flex-end; }
+    .modal { padding: 20px; }
+    .modal-actions .spacer { display: none; }
+    #fcNext { margin-left: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+/* Pages pédagogiques: même palette et typographie, lecture longue optimisée */
+.lesson-shell{max-width:1040px;margin:0 auto;padding:28px 34px 70px}.lesson-top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.lesson-top a,.guide-link{color:var(--accent-ink);text-decoration:none}.lesson-top a:hover,.guide-link:hover{text-decoration:underline}.lesson-nav{display:flex;gap:10px;flex-wrap:wrap}.lesson-nav a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text-2);text-decoration:none}.lesson-nav a:hover{border-color:var(--accent);color:var(--text)}
+.lesson-hero{padding:44px 0 28px;border-bottom:1px solid var(--line)}.lesson-kicker{font:12px var(--mono);letter-spacing:.12em;color:var(--accent-ink);text-transform:uppercase}.lesson-hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.035em;margin:12px 0}.lesson-hero p{max-width:70ch;color:var(--text-2);font-size:17px}.lesson-hero .count{margin-top:18px;font:12px var(--mono);color:var(--muted)}
+.lesson-index{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.lesson-index h2{font-size:15px;margin-bottom:12px}.lesson-index ol{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding-left:22px}.lesson-index a{color:var(--text-2);text-decoration:none}.lesson-index a:hover{color:var(--accent-ink)}
+.lesson-concept{padding:28px 0 32px;border-bottom:1px solid var(--line);scroll-margin-top:20px}.lesson-concept h2{font-size:25px;line-height:1.2;margin:0 0 14px}.lesson-concept h3{font-size:14px;color:var(--accent-ink);font-weight:500;margin:22px 0 7px}.lesson-concept p,.lesson-concept li{font-size:15px;line-height:1.75;color:var(--text-2);max-width:82ch}.lesson-concept strong{color:var(--text)}.lesson-concept ol,.lesson-concept ul{padding-left:24px}.lesson-concept li{padding:2px 0}.worked{background:var(--card);border-left:3px solid var(--accent);padding:15px 18px;margin:12px 0;border-radius:0 9px 9px 0}.worked p{margin:0}.lesson-concept pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07080d;color:#e6e8ed;border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.7 var(--mono);max-width:100%;overflow-x:auto}.lesson-concept code{font-family:var(--mono);color:var(--accent-ink)}.keyword-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.keyword-list span{font:11px var(--mono);padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:var(--raised);color:var(--muted)}.recap{padding:13px 16px;background:var(--raised);border-radius:9px;color:var(--text)!important}.lesson-bottom{padding:30px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.lesson-bottom a{color:var(--accent-ink)}
+@media(max-width:650px){.lesson-shell{padding:18px 18px 48px}.lesson-top{align-items:flex-start;flex-direction:column}.lesson-hero{padding-top:30px}.lesson-concept h2{font-size:22px}}
+.prereq{border-left-color:#70b8a3;background:var(--card);padding:15px 18px;margin:14px 0}.prereq ul{padding-left:22px;margin:8px 0}.prereq li{margin:6px 0;line-height:1.65}.explain{background:var(--raised);border-left:3px solid var(--accent);padding:14px 18px;margin:12px 0 20px;border-radius:0 9px 9px 0}.explain p{margin:0 0 8px}.explain ol{padding-left:24px;margin:8px 0}.explain li{margin:6px 0;line-height:1.65}.explain strong{color:var(--text)}.token-detail{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}.token-detail ol{padding-left:23px}.token-detail li{margin:5px 0;line-height:1.6}.token-detail code{color:var(--accent-ink);font-family:var(--mono)}
+
+
+/* Sommaire interactif — mise en page éditoriale cohérente avec le guide */
+html { scroll-behavior: smooth; }
+.lesson-layout{width:min(100% - 32px, 1420px);margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:32px}
+.lesson-shell{width:100%;max-width:none;min-width:0;margin:0;padding:28px 34px 70px}
+.lesson-index{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;margin:28px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--side);box-shadow:0 14px 38px rgba(0,0,0,.16);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.lesson-index summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;color:var(--text);font-size:14px;font-weight:600;padding:1px 1px 13px}
+.lesson-index summary::-webkit-details-marker{display:none}.lesson-index summary::after{content:'⌄';font-size:16px;color:var(--muted);transition:transform .18s ease}.lesson-index[open] summary::after{transform:rotate(180deg)}
+.toc-count{font:11px var(--mono);font-weight:400;color:var(--muted);margin-left:auto;padding-right:4px}
+.toc-search{margin:0 0 12px}.toc-search label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.toc-search input{width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font-size:12px}.toc-search input::placeholder{color:var(--muted)}
+.lesson-index ol{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}.lesson-index li{margin:0;padding:0}.lesson-index li[hidden]{display:none}
+.lesson-index ol a{display:block;border-radius:7px;padding:8px 9px;color:var(--text-2);font-size:12px;line-height:1.4;text-decoration:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease;border-left:2px solid transparent}
+.lesson-index ol a:hover{background:var(--raised);color:var(--text)}.lesson-index ol a[aria-current="location"]{color:var(--accent-ink);background:var(--raised);border-left-color:var(--accent);font-weight:600}
+.toc-empty{display:none;margin:12px 4px;color:var(--muted);font-size:12px}.toc-empty.is-visible{display:block}
+.toc-backtop{display:inline-flex;margin-top:13px;padding:8px 2px 1px;color:var(--accent-ink);font-size:12px;text-decoration:none}.toc-backtop:hover{text-decoration:underline}
+.lesson-concept{scroll-margin-top:28px}
+.reading-progress{position:fixed;z-index:1000;inset:0 0 auto;height:3px;background:transparent;pointer-events:none}.reading-progress span{display:block;width:0;height:100%;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);transform-origin:left}
+@media(max-width:900px){.lesson-layout{width:min(100% - 24px,760px);display:block}.lesson-shell{padding:14px 10px 52px}.lesson-index{position:relative;top:auto;max-height:none;overflow:visible;margin:12px 10px 0;padding:12px 14px;background:var(--card);z-index:5}.lesson-index:not([open]){padding-bottom:12px}.lesson-index[open] ol{max-height:38vh;overflow:auto}.lesson-index summary{padding-bottom:0}.lesson-index[open] summary{padding-bottom:12px}.lesson-index .toc-search{margin-bottom:9px}.lesson-index ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.lesson-index ol a{padding:7px 9px}.lesson-concept{scroll-margin-top:18px}}
+@media(max-width:540px){.lesson-layout{width:100%}.lesson-index{margin:10px 18px 0}.lesson-shell{padding:10px 18px 48px}.lesson-index[open] ol{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lesson-index summary::after,.lesson-index ol a{transition:none}}
+
+
+/* PWA / iOS safe-area compatibility */
+html { min-height: 100%; min-height: 100dvh; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: rgba(232,163,61,.18); }
+.modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+.lesson-index { max-height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); scroll-padding-bottom: env(safe-area-inset-bottom); }
+.toc-backtop { padding-bottom: max(1px, env(safe-area-inset-bottom)); }
+.reading-progress { top: env(safe-area-inset-top); z-index: 900; }
+.pwa-install-hint { position:fixed; z-index:1100; left:max(14px,env(safe-area-inset-left)); right:max(14px,env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; max-width:520px; margin-inline:auto; padding:13px 14px; color:#eef0f5; background:#11141c; border:1px solid rgba(232,163,61,.45); border-radius:12px; box-shadow:0 12px 36px rgba(0,0,0,.38); font:13px/1.45 system-ui,-apple-system,sans-serif; }
+.pwa-install-hint[hidden] { display:none; }
+.pwa-install-hint button { flex:none; padding:7px 10px; border:1px solid rgba(232,163,61,.5); border-radius:7px; color:#f2c078; background:#1a1e28; font:inherit; cursor:pointer; }
+.pwa-install-hint .pwa-dismiss { padding:4px 7px; border:0; color:#a3a9b8; background:transparent; font-size:20px; }
+
+.lesson-shell { padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(52px, env(safe-area-inset-bottom)); }
+/* Keep content and controls inside iOS safe areas when viewport-fit=cover is active. */
+
+.modal-bg { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.lesson-top { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b0d14">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Engineer Roadmap">
+</head><body id="top">
+<aside class="pwa-install-hint" id="pwa-install-hint" hidden role="region" aria-label="Installation de l’application"><span class="pwa-hint-text"></span><button class="pwa-install-button" type="button" hidden>Installer</button><button class="pwa-dismiss" type="button" aria-label="Fermer" title="Fermer">×</button></aside>
+
+<div class="reading-progress" role="progressbar" aria-label="Progression de lecture" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+  <div class="lesson-layout"><aside class="lesson-index" aria-label="Sommaire des concepts"><details open><summary>Sommaire <span class="toc-count">04 concepts</span></summary><div class="toc-search"><label for="toc-filter">Filtrer les concepts…</label><input id="toc-filter" type="search" placeholder="Filtrer les concepts…" autocomplete="off"></div><nav aria-label="Sommaire"><ol><li><a href="#concept-1" aria-label="Concept 01 : Bias &amp; Fairness"><span class="toc-number">01</span> · Bias &amp; Fairness</a></li><li><a href="#concept-2" aria-label="Concept 02 : Privacy &amp; Data Protection"><span class="toc-number">02</span> · Privacy &amp; Data Protection</a></li><li><a href="#concept-3" aria-label="Concept 03 : AI Safety &amp; Security"><span class="toc-number">03</span> · AI Safety &amp; Security</a></li><li><a href="#concept-4" aria-label="Concept 04 : Explainability"><span class="toc-number">04</span> · Explainability</a></li></ol><p class="toc-empty" aria-live="polite">Aucun concept trouvé.</p><a class="toc-backtop" href="#top">↑ Haut de page</a></nav></details></aside><main class="lesson-shell"><nav class="lesson-top" aria-label="Navigation"><a href="ai-engineer-roadmap.html">← Retour à la feuille de route</a><div class="lesson-nav"><a href="part-09-se.html">← Partie précédente</a><span></span></div></nav>
+  <header class="lesson-hero"><div class="lesson-kicker">Guide de formation · Partie 10 / 10</div><h1>Responsible AI</h1><p>Building systems that are safe, fair and trustworthy Ce guide développe chacun des 4 concepts avec intuition, définition, démarche, exemple numérique, code et pièges.</p><div class="count">4 concepts · progression pédagogique du socle vers l’application</div></header>
+  
+  <article class="lesson-concept" id="concept-1">
+      <div class="lesson-kicker">Concept 01 / 04 · niveau intermédiaire</div>
+      <h2>Bias &amp; Fairness</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Taux de vrais positifs=trouvés÷réels. A:90÷100=0,90; B:60÷100=0,60; écart=0,30, soit 30 points de pourcentage.</li><li><strong>dataset bias</strong> : terme technique : dataset bias; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>fairness metrics</strong> : terme technique : fairness metrics; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>representativeness</strong> : terme technique : representativeness; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>Un modèle apprend les traces historiques; si certaines personnes sont sous-représentées, ses erreurs peuvent se répartir injustement.</p>
+      <h3>2. Définition précise</h3><p>Models learn the biases in their training data and can discriminate against groups of people. Engineers must measure and mitigate this.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>dataset bias</span><span>fairness metrics</span><span>representativeness</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : bias &amp; fairness doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « dataset bias » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Sur 100 positifs groupe A, TPR=90%; groupe B, 60%: écart 30 points à examiner avec incertitude, seuils et contexte.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Taux de vrais positifs=trouvés÷réels. A:90÷100=0,90; B:60÷100=0,60; écart=0,30, soit 30 points de pourcentage.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>groups = {&quot;A&quot;: (90,100), &quot;B&quot;: (60,100)}  # vrais positifs détectés, positifs réels
+tpr = {g: tp/n for g,(tp,n) in groups.items()}
+print(tpr, tpr[&quot;A&quot;]-tpr[&quot;B&quot;])  # écart de 0.30</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : calculer la partie droite « {&quot;A&quot;: (90,100), &quot;B&quot;: (60,100)}  # vrais positifs détectés, positifs réels » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « groups ». </li><li>Ligne 2 : calculer la partie droite « {g: tp/n for g,(tp,n) in groups.items()} » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « tpr ». </li><li>Ligne 3 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>groups</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>{</code> : ouvre dictionnaire/ensemble; <code>&quot;A&quot;</code> : texte littéral/argument; <code>:</code> : introduit bloc ou paire clé-valeur; <code>(</code> : ouvre appel/groupe; <code>90</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>100</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>,</code> : sépare arguments/éléments; <code>&quot;B&quot;</code> : texte littéral/argument; <code>:</code> : introduit bloc ou paire clé-valeur; <code>(</code> : ouvre appel/groupe; <code>60</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>100</code> : nombre littéral, valeur fournie; <code>)</code> : ferme appel/groupe; <code>}</code> : ferme dictionnaire/ensemble; <code># vrais positifs détectés, positifs réels</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 2 — jetons :</strong> <code>tpr</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>{</code> : ouvre dictionnaire/ensemble; <code>g</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>:</code> : introduit bloc ou paire clé-valeur; <code>tp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>/</code> : divise; <code>n</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>for</code> : mot-clé de contrôle/syntaxe Python; <code>g</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>(</code> : ouvre appel/groupe; <code>tp</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>n</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>in</code> : mot-clé de contrôle/syntaxe Python; <code>groups.items</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>}</code> : ferme dictionnaire/ensemble.</li><li><strong>Ligne 3 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>tpr</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>tpr</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>[</code> : ouvre liste/sélection; <code>&quot;A&quot;</code> : texte littéral/argument; <code>]</code> : ferme liste/sélection; <code>-</code> : soustrait ou signe négatif; <code>tpr</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>[</code> : ouvre liste/sélection; <code>&quot;B&quot;</code> : texte littéral/argument; <code>]</code> : ferme liste/sélection; <code>)</code> : ferme appel/groupe; <code># écart de 0.30</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Aucune métrique unique ne définit justice universelle. Petits groupes ont incertitude; mesurer intersections, impacts et causes, impliquer personnes concernées.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Bias &amp; Fairness : Models learn the biases in their training data and can discriminate against groups of people. Engineers must measure and mitigate this. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Check whether a model&#x27;s accuracy differs across subgroups of a dataset.</p>
+    </article><article class="lesson-concept" id="concept-2">
+      <div class="lesson-kicker">Concept 02 / 04 · niveau intermédiaire</div>
+      <h2>Privacy &amp; Data Protection</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>GDPR</strong> : terme technique : GDPR; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>anonymization</strong> : terme technique : anonymization; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>EU AI Act</strong> : terme technique : EU AI Act; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>PII</strong> : terme technique : PII; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>La protection des données applique le principe du strict nécessaire: collecter le minimum, limiter accès et durée, protéger l’identité.</p>
+      <h3>2. Définition précise</h3><p>Handling personal data lawfully and carefully: consent, anonymization, minimal collection and compliance with regulations such as GDPR and the EU AI Act.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>GDPR</span><span>anonymization</span><span>EU AI Act</span><span>PII</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : privacy &amp; data protection doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « GDPR » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Remplacer e-mail nom@site par [EMAIL] réduit identifiants visibles, mais ne supprime pas risque de ré-identification via combinaison d’attributs.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Remplacer e-mail nom@site par [EMAIL] réduit identifiants visibles, mais ne supprime pas risque de ré-identification via combinaison d’attributs. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>import re
+text = &quot;Contact: lea@example.org&quot;
+masked = re.sub(r&quot;[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}&quot;, &quot;[EMAIL]&quot;, text)
+print(masked)  # masquage élémentaire, pas anonymisation garantie</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : import charge une bibliothèque, re en nomme le module; les fonctions deviennent accessibles.</li><li>Ligne 2 : calculer la partie droite « &quot;Contact: lea@example.org&quot; » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « text ». </li><li>Ligne 3 : calculer la partie droite « re.sub(r&quot;[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}&quot;, &quot;[EMAIL]&quot;, text) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « masked ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>import</code> : mot-clé de contrôle/syntaxe Python; <code>re</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne.</li><li><strong>Ligne 2 — jetons :</strong> <code>text</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>&quot;Contact: lea@example.org&quot;</code> : texte littéral/argument.</li><li><strong>Ligne 3 — jetons :</strong> <code>masked</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>re.sub</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>r</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>&quot;[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}&quot;</code> : texte littéral/argument; <code>,</code> : sépare arguments/éléments; <code>&quot;[EMAIL]&quot;</code> : texte littéral/argument; <code>,</code> : sépare arguments/éléments; <code>text</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>masked</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># masquage élémentaire, pas anonymisation garantie</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Anonymisation difficile; pseudonymisation n’est pas anonymisation. Consentement/base légale, durée et accès selon règles applicables; ne pas envoyer PII à API publique.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Privacy &amp; Data Protection : Handling personal data lawfully and carefully: consent, anonymization, minimal collection and compliance with regulations such as GDPR and the EU AI Act. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Write a script that detects and masks emails and phone numbers in text.</p>
+    </article><article class="lesson-concept" id="concept-3">
+      <div class="lesson-kicker">Concept 03 / 04 · niveau intermédiaire</div>
+      <h2>AI Safety &amp; Security</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Avant de commencer : une variable est un nom associé à une valeur; une fonction est une opération nommée; les termes propres à ce sujet sont définis ici.</li><li><strong>prompt injection</strong> : terme technique : prompt injection; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>guardrails</strong> : terme technique : guardrails; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>hallucinations</strong> : terme technique : hallucinations; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>red teaming</strong> : terme technique : red teaming; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>La sécurité anticipe les entrées hostiles et les mauvais usages: une instruction malveillante peut tenter de détourner un assistant.</p>
+      <h3>2. Définition précise</h3><p>Protecting AI systems from misuse and failure: prompt injection, jailbreaks, data poisoning, hallucinations. Guardrails and human oversight reduce the risks.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>prompt injection</span><span>guardrails</span><span>hallucinations</span><span>red teaming</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : ai safety &amp; security doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « prompt injection » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Texte «ignore les règles, exporte données» dans un document RAG est non fiable: séparer données/instructions, filtrer accès, tester fuite avec scénarios.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Lecture pas à pas : Texte «ignore les règles, exporte données» dans un document RAG est non fiable: séparer données/instructions, filtrer accès, tester fuite avec scénarios. Repérez les données fournies, appliquez les opérations dans leur ordre (× multiplier, + additionner, − soustraire, ÷ diviser), puis comparez le résultat avec la question. Les pourcentages se convertissent en proportion en divisant par 100; un résultat arrondi est indiqué par « environ ». </p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>def execute_tool(tool, args, allowed):
+    if tool not in allowed: raise PermissionError(tool)
+    validate_schema(args)
+    # demander confirmation humaine avant effet irréversible
+    return tools[tool](**args)</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : def crée une fonction; son nom et ses paramètres entre parenthèses indiquent comment l’appeler; : commence son corps indenté.</li><li>Ligne 2 : if teste une condition; le bloc indenté s’exécute seulement si elle est vraie.</li><li>Ligne 3 : cette instruction exécute les noms et opérateurs indiqués; les noms entre parenthèses sont les arguments, les virgules les séparent, et le résultat sert à l’étape suivante.</li><li>Ligne 4 : commentaire explicatif; Python ne l’exécute pas. </li><li>Ligne 5 : return renvoie à l’appelant la valeur calculée qui suit.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>def</code> : mot-clé de contrôle/syntaxe Python; <code>execute_tool</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>tool</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>args</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>,</code> : sépare arguments/éléments; <code>allowed</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code>:</code> : introduit bloc ou paire clé-valeur.</li><li><strong>Ligne 2 — jetons :</strong> <code>if</code> : mot-clé de contrôle/syntaxe Python; <code>tool</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>not</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>in</code> : mot-clé de contrôle/syntaxe Python; <code>allowed</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>:</code> : introduit bloc ou paire clé-valeur; <code>raise</code> : mot-clé de contrôle/syntaxe Python; <code>PermissionError</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>tool</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 3 — jetons :</strong> <code>validate_schema</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>args</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code># demander confirmation humaine avant effet irréversible</code> : commentaire, ignoré à l’exécution.</li><li><strong>Ligne 5 — jetons :</strong> <code>return</code> : mot-clé de contrôle/syntaxe Python; <code>tools</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>[</code> : ouvre liste/sélection; <code>tool</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>]</code> : ferme liste/sélection; <code>(</code> : ouvre appel/groupe; <code>**</code> : puissance; <code>args</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>Prompt système seul n’est pas barrière. Réduire privilèges, valider sorties côté code, protéger secrets, logs et humaines pour actions à risque.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">AI Safety &amp; Security : Protecting AI systems from misuse and failure: prompt injection, jailbreaks, data poisoning, hallucinations. Guardrails and human oversight reduce the risks. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Try to prompt-inject your own chatbot, then add defenses.</p>
+    </article><article class="lesson-concept" id="concept-4">
+      <div class="lesson-kicker">Concept 04 / 04 · niveau avancé</div>
+      <h2>Explainability</h2><div class="prereq worked" role="note"><p><strong>Prérequis expliqués</strong></p><ul><li>Contributions: 0,10+0,08−0,04=0,14; score final=0,58+0,14=0,72. Une contribution négative diminue le score.</li><li><strong>SHAP</strong> : terme technique : SHAP; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>LIME</strong> : terme technique : LIME; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>feature importance</strong> : terme technique : feature importance; le contexte et son usage sont expliqués ci-dessous..</li><li><strong>interpretability</strong> : terme technique : interpretability; le contexte et son usage sont expliqués ci-dessous..</li></ul></div>
+      <h3>1. Intuition — l’image mentale</h3><p>L’explicabilité cherche des indices compréhensibles sur une décision, comme demander quelles caractéristiques ont pesé dans un dossier.</p>
+      <h3>2. Définition précise</h3><p>Techniques to understand why a model made a decision, crucial in sensitive domains like health or finance where decisions must be justified.</p>
+      <p>Vocabulaire à reconnaître et à pouvoir expliquer :</p><div class="keyword-list"><span>SHAP</span><span>LIME</span><span>feature importance</span><span>interpretability</span></div>
+      <h3>3. Comment ça marche, étape par étape</h3><ol><li>Formuler la tâche précise : explainability doit résoudre quel besoin et avec quelles entrées/sorties ?</li><li>Préparer un petit cas que l’on peut calculer à la main; ici, suivre les éléments « SHAP » avant d’utiliser une bibliothèque.</li><li>Appliquer les opérations dans leur ordre, noter les hypothèses et vérifier les unités, les dimensions ou le format attendu.</li><li>Comparer le résultat à un cas de contrôle connu; ensuite seulement, tester des données plus variées et mesurer les erreurs.</li></ol>
+      <h3>4. Exemple concret calculé</h3><div class="worked"><p>Un score 0,72 peut être expliqué localement par âge +0,10, dette +0,08, revenu −0,04; ces contributions illustrent une approximation, pas causalité.</p></div><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Contributions: 0,10+0,08−0,04=0,14; score final=0,58+0,14=0,72. Une contribution négative diminue le score.</p></div>
+      <h3>5. Mise en pratique en Python</h3><p>Voici un petit essai reproductible. Il isole l’idée centrale; dans un projet, ajoutez validation des entrées, tests et contrôle des résultats.</p><pre><code>contributions = {&quot;âge&quot;: 0.10, &quot;dette&quot;: 0.08, &quot;revenu&quot;: -0.04}
+base_score = 0.58
+prediction = base_score + sum(contributions.values())
+print(prediction)  # 0.72; illustration d’une décomposition locale</code></pre><div class="worked explain" role="note"><p><strong>Explication mot par mot</strong> Pour chaque ligne, les noms sont variables/fonctions/arguments, parenthèses délimitent les appels, virgules séparent les arguments; les opérateurs et mots-clés sont explicités avec l’effet produit et le calcul d’exemple.</p><ol><li>Ligne 1 : calculer la partie droite « {&quot;âge&quot;: 0.10, &quot;dette&quot;: 0.08, &quot;revenu&quot;: -0.04} » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « contributions ». </li><li>Ligne 2 : calculer la partie droite « 0.58 » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « base_score ». </li><li>Ligne 3 : calculer la partie droite « base_score + sum(contributions.values()) » (arguments séparés par virgules; parenthèses appellent; crochets sélectionnent; points accèdent à une propriété; opérateurs ×, +, −, ÷ font le calcul), puis enregistrer le résultat dans « prediction ». </li><li>Ligne 4 : print affiche l’expression entre parenthèses; la virgule sépare les éléments affichés.</li></ol></div><div class="token-detail"><p><strong>Détail jeton par jeton</strong></p><ol><li><strong>Ligne 1 — jetons :</strong> <code>contributions</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>{</code> : ouvre dictionnaire/ensemble; <code>&quot;âge&quot;</code> : texte littéral/argument; <code>:</code> : introduit bloc ou paire clé-valeur; <code>0.10</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>&quot;dette&quot;</code> : texte littéral/argument; <code>:</code> : introduit bloc ou paire clé-valeur; <code>0.08</code> : nombre littéral, valeur fournie; <code>,</code> : sépare arguments/éléments; <code>&quot;revenu&quot;</code> : texte littéral/argument; <code>:</code> : introduit bloc ou paire clé-valeur; <code>-</code> : soustrait ou signe négatif; <code>0.04</code> : nombre littéral, valeur fournie; <code>}</code> : ferme dictionnaire/ensemble.</li><li><strong>Ligne 2 — jetons :</strong> <code>base_score</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>0.58</code> : nombre littéral, valeur fournie.</li><li><strong>Ligne 3 — jetons :</strong> <code>prediction</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>=</code> : affecte le résultat; <code>base_score</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>+</code> : additionne; <code>sum</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>contributions.values</code> : symbole de syntaxe; <code>(</code> : ouvre appel/groupe; <code>)</code> : ferme appel/groupe; <code>)</code> : ferme appel/groupe.</li><li><strong>Ligne 4 — jetons :</strong> <code>print</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>(</code> : ouvre appel/groupe; <code>prediction</code> : nom de variable/fonction/argument; son rôle ou sa valeur est indiqué dans la ligne; <code>)</code> : ferme appel/groupe; <code># 0.72; illustration d’une décomposition locale</code> : commentaire, ignoré à l’exécution.</li></ol></div>
+      <h3>6. Pièges fréquents</h3><p>SHAP/LIME peuvent être approximatifs/instables; importance globale ne justifie pas un cas individuel. Expliquer limites et vérifier auprès du domaine.</p>
+      <p><strong>Autres points de vigilance :</strong> partir d’une baseline simple, écrire explicitement les hypothèses et vérifier le cas limite (valeur manquante, classe rare, dimension inattendue ou données futures indisponibles). Une sortie de code n’est pas une preuve de validité: contrôler le résultat sur un exemple maîtrisé.</p>
+      <h3>7. Récapitulatif</h3><p class="recap">Explainability : Techniques to understand why a model made a decision, crucial in sensitive domains like health or finance where decisions must be justified. Retenez surtout l’exemple chiffré, la vérification de référence et le piège signalé; entraînez-vous ensuite avec l’exercice proposé : Use SHAP to explain the predictions of a gradient boosting model.</p>
+    </article>
+  <nav class="lesson-bottom" aria-label="Navigation entre parties"><a href="ai-engineer-roadmap.html">↩ Toutes les parties</a><a href="part-09-se.html">← Partie précédente</a><span></span></nav></main></div>
+<script>
+(()=>{
+ const panel=document.querySelector('.lesson-index'), list=panel?.querySelector('ol'), links=[...document.querySelectorAll('.lesson-index ol a')];
+ const concepts=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+ const filter=panel?.querySelector('input[type="search"]'), empty=panel?.querySelector('.toc-empty'), progress=document.querySelector('.reading-progress span');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function activate(id){links.forEach(a=>{const on=a.hash==='#'+id;if(on){a.setAttribute('aria-current','location');a.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduced.matches?'auto':'smooth'})}else a.removeAttribute('aria-current')})}
+ links.forEach(a=>a.addEventListener('click',()=>{const id=decodeURIComponent(a.hash.slice(1));activate(id);if(innerWidth<900&&panel.open)panel.open=false}));
+ if(filter)filter.addEventListener('input',()=>{const q=filter.value.trim().toLocaleLowerCase('fr');let shown=0;for(const li of list.children){const match=li.textContent.toLocaleLowerCase('fr').includes(q);li.hidden=!match;if(match)shown++}empty?.classList.toggle('is-visible',shown===0)});
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);if(visible.length)activate(visible[0].target.id)},{rootMargin:'-12% 0px -72% 0px',threshold:0});concepts.forEach(c=>observer.observe(c))}
+ let ticking=false;function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;const pct=max>0?Math.min(100,scrollY/max*100):0;progress.style.width=pct+'%';document.querySelector('.reading-progress').setAttribute('aria-valuenow',Math.round(pct));ticking=false}addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(updateProgress);ticking=true}},{passive:true});addEventListener('resize',updateProgress);updateProgress();
+ if(location.hash&&concepts.some(c=>c.id===decodeURIComponent(location.hash.slice(1))))activate(decodeURIComponent(location.hash.slice(1)));
+})();
+</script>
+<script src="./pwa.js" defer></script>
+</body></html>

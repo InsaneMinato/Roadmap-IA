@@ -1,0 +1,174 @@
+[
+  {
+    "part": "Mathematics Foundations",
+    "file": "part-01-math.html",
+    "concepts": [
+      "Linear Algebra",
+      "Calculus & Gradients",
+      "Probability",
+      "Statistics",
+      "Optimization"
+    ],
+    "code_blocks": 5,
+    "explanation_blocks": 10,
+    "prerequisite_boxes": 5,
+    "token_detail_blocks": 5,
+    "concept_count": 5
+  },
+  {
+    "part": "Programming & Computer Science",
+    "file": "part-02-prog.html",
+    "concepts": [
+      "Python",
+      "Data Structures & Algorithms",
+      "NumPy & Pandas",
+      "Git & Version Control",
+      "SQL & Databases",
+      "APIs & Web Basics",
+      "Linux & Command Line"
+    ],
+    "code_blocks": 7,
+    "explanation_blocks": 14,
+    "prerequisite_boxes": 7,
+    "token_detail_blocks": 7,
+    "concept_count": 7
+  },
+  {
+    "part": "Data Engineering for ML",
+    "file": "part-03-data.html",
+    "concepts": [
+      "Data Collection & Cleaning",
+      "Exploratory Data Analysis (EDA)",
+      "Feature Engineering",
+      "Train / Validation / Test Split",
+      "Data Pipelines"
+    ],
+    "code_blocks": 5,
+    "explanation_blocks": 10,
+    "prerequisite_boxes": 5,
+    "token_detail_blocks": 5,
+    "concept_count": 5
+  },
+  {
+    "part": "Classical Machine Learning",
+    "file": "part-04-ml.html",
+    "concepts": [
+      "Supervised Learning",
+      "Unsupervised Learning",
+      "Loss Functions",
+      "Overfitting & Underfitting",
+      "Evaluation Metrics",
+      "Decision Trees & Ensembles",
+      "Hyperparameter Tuning",
+      "scikit-learn"
+    ],
+    "code_blocks": 8,
+    "explanation_blocks": 16,
+    "prerequisite_boxes": 8,
+    "token_detail_blocks": 8,
+    "concept_count": 8
+  },
+  {
+    "part": "Deep Learning",
+    "file": "part-05-dl.html",
+    "concepts": [
+      "Neural Networks",
+      "Backpropagation",
+      "PyTorch (or TensorFlow)",
+      "Training Techniques",
+      "Convolutional Neural Networks (CNN)",
+      "Sequence Models (RNN, LSTM)",
+      "Transfer Learning",
+      "GPUs & Compute"
+    ],
+    "code_blocks": 8,
+    "explanation_blocks": 16,
+    "prerequisite_boxes": 8,
+    "token_detail_blocks": 8,
+    "concept_count": 8
+  },
+  {
+    "part": "NLP, Transformers & LLMs",
+    "file": "part-06-nlp.html",
+    "concepts": [
+      "Tokenization",
+      "Embeddings",
+      "Attention Mechanism",
+      "Transformer Architecture",
+      "Large Language Models (LLMs)",
+      "Fine-tuning & PEFT",
+      "Hugging Face Ecosystem"
+    ],
+    "code_blocks": 7,
+    "explanation_blocks": 14,
+    "prerequisite_boxes": 7,
+    "token_detail_blocks": 7,
+    "concept_count": 7
+  },
+  {
+    "part": "Generative AI Engineering",
+    "file": "part-07-genai.html",
+    "concepts": [
+      "Prompt Engineering",
+      "Retrieval-Augmented Generation (RAG)",
+      "Vector Databases",
+      "AI Agents & Tool Use",
+      "LLM Evaluation",
+      "Diffusion & Multimodal Models"
+    ],
+    "code_blocks": 6,
+    "explanation_blocks": 12,
+    "prerequisite_boxes": 6,
+    "token_detail_blocks": 6,
+    "concept_count": 6
+  },
+  {
+    "part": "MLOps & Deployment",
+    "file": "part-08-mlops.html",
+    "concepts": [
+      "Model Serving",
+      "Docker & Containers",
+      "Cloud Platforms",
+      "Experiment Tracking",
+      "CI/CD for ML",
+      "Monitoring & Drift",
+      "Model Optimization"
+    ],
+    "code_blocks": 7,
+    "explanation_blocks": 14,
+    "prerequisite_boxes": 7,
+    "token_detail_blocks": 7,
+    "concept_count": 7
+  },
+  {
+    "part": "Software Engineering Practices",
+    "file": "part-09-se.html",
+    "concepts": [
+      "Clean Code & Design",
+      "Testing",
+      "System Design",
+      "Documentation & Communication",
+      "Portfolio & Projects"
+    ],
+    "code_blocks": 5,
+    "explanation_blocks": 10,
+    "prerequisite_boxes": 5,
+    "token_detail_blocks": 5,
+    "concept_count": 5
+  },
+  {
+    "part": "Responsible AI",
+    "file": "part-10-ethics.html",
+    "concepts": [
+      "Bias & Fairness",
+      "Privacy & Data Protection",
+      "AI Safety & Security",
+      "Explainability"
+    ],
+    "code_blocks": 4,
+    "explanation_blocks": 8,
+    "prerequisite_boxes": 4,
+    "token_detail_blocks": 4,
+    "concept_count": 4
+  }
+]
