@@ -1,0 +1,6 @@
+# Règles de redesign
+- Appliquer strictement `DESIGN.md` (style Linear) à tous les sites du dossier.
+- INTERDIT de modifier le contenu : textes, titres, liens, images, noms de classes utilisées par du JS, structure des données, SEO (balises title/meta), URLs.
+- Autorisé : CSS, variables de design, classes de style, mise en page, composants visuels, responsive, animations légères.
+- Si une modification du HTML est nécessaire pour le style, elle doit rester purement structurelle (wrappers, classes), jamais éditoriale.
+- Ne pas supprimer de fonctionnalités ni de pages.

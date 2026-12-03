@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gpt2-academy-pwa-v1';
+const CACHE_NAME = 'gpt2-academy-pwa-v2';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -14,10 +14,7 @@ const PRECACHE_URLS = [
   "./style.css",
   "./app.js",
   "./manifest.webmanifest",
-  "/icon.png",
-  "/icon.png",
-  "/icon.png",
-  "./icons/icon-maskable-512.png",
+  "./icon.svg",
   "./config.py",
   "./data.py",
   "./generate.py",

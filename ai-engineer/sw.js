@@ -1,5 +1,5 @@
 /* Cache version: bump this identifier whenever shipped assets change. */
-const CACHE_VERSION = 'ai-engineer-roadmap-v1';
+const CACHE_VERSION = 'ai-engineer-roadmap-v3';
 const PRECACHE = CACHE_VERSION + '-precache';
 const RUNTIME = CACHE_VERSION + '-runtime';
 const ASSETS = [
@@ -16,6 +16,7 @@ const ASSETS = [
   "part-10-ethics.html",
   "manifest.webmanifest",
   "pwa.js",
+  "highlight.js",
   "offline.html",
   "icon-192.png",
   "icon-512.png",
